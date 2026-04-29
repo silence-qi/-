@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>组织薪酬竞争力分析平台 - 原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+    .sidebar-link.active{background:rgba(255,255,255,0.15);color:#fff;font-weight:600;}
+    .page{display:none;}
+    .page.active{display:block;}
+    .card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+    .tag{display:inline-block;padding:2px 8px;border-radius:9999px;font-size:12px;font-weight:600;}
+    .tag-green{background:#dcfce7;color:#166534;}
+    .tag-amber{background:#fef3c7;color:#92400e;}
+    .tag-red{background:#fee2e2;color:#991b1b;}
+    .tag-blue{background:#dbeafe;color:#1e40af;}
+    .tag-orange{background:#ffedd5;color:#9a3412;}
+    .chart-box{width:100%;height:320px;}
+    ::-webkit-scrollbar{width:6px;height:6px;}
+    ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+    th,td{white-space:nowrap;}
+    .tooltip{position:relative;cursor:help;}
+    .tooltip::after{content:"?";display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#94a3b8;color:#fff;font-size:10px;margin-left:2px;}
+    .typing-dot{width:6px;height:6px;border-radius:50%;background:#94a3b8;animation:bounce 0.6s infinite;display:inline-block;}
+    .typing-dot:nth-child(2){animation-delay:0.15s;}
+    .typing-dot:nth-child(3){animation-delay:0.3s;}
+    @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  </style>
+</head>
+<body class="bg-slate-50">
+<div class="flex h-screen">
+  <!-- 侧边栏 -->
+  <aside id="sidebar" class="w-64 bg-[#0f2847] text-white flex flex-col shrink-0 transition-all">
+    <div class="p-5 border-b border-white/10">
+      <div class="flex items-center gap-2 text-lg font-bold">
+        <span>💰</span> 薪酬分析平台
+      </div>
+      <div class="text-xs text-white/50 mt-1">AI驱动的薪酬决策系统</div>
+    </div>
+    <nav class="flex-1 p-3 overflow-y-auto">
+      <div class="text-xs font-semibold text-white/40 uppercase tracking-wider mb-2 px-3">功能模块</div>
+      <button onclick="showPage('dashboard')" data-page="dashboard" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>📊</span> 管理者驾驶舱
+      </button>
+      <button onclick="showPage('market')" data-page="market" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>🔍</span> 市场薪酬查询
+      </button>
+      <button onclick="showPage('diagnosis')" data-page="diagnosis" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>🎯</span> 市场定位诊断
+      </button>
+      <div class="text-xs font-semibold text-white/40 uppercase tracking-wider mt-4 mb-2 px-3">外部薪酬洞察</div>
+      <button onclick="showPage('ext-org')" data-page="ext-org" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>🏢</span> 按组织CR分析
+      </button>
+      <button onclick="showPage('ext-grade')" data-page="ext-grade" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>📈</span> 职级回归曲线
+      </button>
+      <button onclick="showPage('ext-seq')" data-page="ext-seq" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>🔥</span> 序列职级热力图
+      </button>
+      <div class="text-xs font-semibold text-white/40 uppercase tracking-wider mt-4 mb-2 px-3">内部薪酬洞察</div>
+      <button onclick="showPage('int-fair')" data-page="int-fair" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>⚖️</span> 内部公平性分析
+      </button>
+      <button onclick="showPage('int-tilt')" data-page="int-tilt" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>⚡</span> 薪酬资源倾斜率
+      </button>
+      <div class="text-xs font-semibold text-white/40 uppercase tracking-wider mt-4 mb-2 px-3">洞察与报告</div>
+      <button onclick="showPage('structural')" data-page="structural" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>🚨</span> 结构性问题洞察
+      </button>
+      <button onclick="showPage('report')" data-page="report" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>📋</span> 综合竞争力报告
+      </button>
+      <button onclick="showPage('chat')" data-page="chat" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>🤖</span> AI智能分析
+      </button>
+      <button onclick="showPage('simulation')" data-page="simulation" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left text-white/70 hover:bg-white/10 hover:text-white transition">
+        <span>💹</span> 调薪模拟
+      </button>
+    </nav>
+    <div class="p-4 border-t border-white/10">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-sm">👤</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium truncate">薪酬COE</div>
+          <div class="text-xs text-white/40">全集团权限</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-5 shrink-0">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="text-slate-500 hover:text-slate-700 text-lg p-1">☰</button>
+        <h1 id="page-title" class="text-base font-semibold text-slate-800">管理者驾驶舱</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-1.5 text-xs text-slate-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>数据已同步</span>
+        <span class="text-xs px-2 py-1 bg-slate-100 text-slate-500 rounded">2026-04-28</span>
+      </div>
+    </header>
+    <main class="flex-1 overflow-y-auto p-6" id="main-content">
+
+      <!-- ==================== 管理者驾驶舱 ==================== -->
+      <div id="page-dashboard" class="page active space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">管理者驾驶舱</h2>
+            <p class="text-sm text-slate-500 mt-1">组织薪酬竞争力 · 一页看全 · 实时预警</p>
+          </div>
+          <div class="flex gap-3">
+            <span class="text-xs px-3 py-1.5 bg-slate-100 rounded-full text-slate-600">数据更新: 2026-04-28</span>
+            <span class="text-xs px-3 py-1.5 bg-slate-100 rounded-full text-slate-600">组织: 集团总部</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="card p-5 border-l-4 border-emerald-400">
+            <div class="flex justify-between mb-2"><span class="text-sm text-slate-500 font-medium">平均CR值</span><span>🟢</span></div>
+            <div class="text-3xl font-bold text-slate-800">78.0%</div>
+            <div class="text-xs text-slate-500 mb-1">集团总部整体</div>
+            <div class="text-xs font-medium text-red-500">▲ 较上期 +1.2%</div>
+          </div>
+          <div class="card p-5 border-l-4 border-red-400">
+            <div class="flex justify-between mb-2"><span class="text-sm text-slate-500 font-medium">高风险人数</span><span>🔴</span></div>
+            <div class="text-3xl font-bold text-slate-800">198</div>
+            <div class="text-xs text-slate-500 mb-1">CR < 90%</div>
+            <div class="text-xs font-medium text-red-500">▲ 较上期 +12人</div>
+          </div>
+          <div class="card p-5 border-l-4 border-amber-400">
+            <div class="flex justify-between mb-2"><span class="text-sm text-slate-500 font-medium">低于市场中位值占比</span><span>🟡</span></div>
+            <div class="text-3xl font-bold text-slate-800">78.26%</div>
+            <div class="text-xs text-slate-500 mb-1">&lt;100%区间合计</div>
+            <div class="text-xs font-medium text-emerald-600">▼ 较上期 -2.1%</div>
+          </div>
+          <div class="card p-5 border-l-4 border-blue-400">
+            <div class="flex justify-between mb-2"><span class="text-sm text-slate-500 font-medium">战略岗平均CR</span><span>🔵</span></div>
+            <div class="text-3xl font-bold text-slate-800">91.2%</div>
+            <div class="text-xs text-slate-500 mb-1">关键稀缺人才</div>
+            <div class="text-xs font-medium text-amber-600">▲ 较上期 +0.8%</div>
+          </div>
+          <div class="card p-5 border-l-4 border-emerald-400">
+            <div class="flex justify-between mb-2"><span class="text-sm text-slate-500 font-medium">覆盖序列数</span><span>🟢</span></div>
+            <div class="text-3xl font-bold text-slate-800">12</div>
+            <div class="text-xs text-slate-500 mb-1">P/M/T/O序列</div>
+            <div class="text-xs font-medium text-emerald-600">持平</div>
+          </div>
+          <div class="card p-5 border-l-4 border-purple-400">
+            <div class="flex justify-between mb-2"><span class="text-sm text-slate-500 font-medium">样本总人数</span><span>🟣</span></div>
+            <div class="text-3xl font-bold text-slate-800">1,213</div>
+            <div class="text-xs text-slate-500 mb-1">有效样本</div>
+            <div class="text-xs font-medium text-emerald-600">▲ 较上期 +45人</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-1 card p-5">
+            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><span>⚠️</span> 实时风险预警</h3>
+            <div class="space-y-3">
+              <div class="p-3 rounded-lg border-l-4 border-red-500 bg-red-50">
+                <div class="font-semibold text-sm text-slate-800">M序列管理岗CR偏低</div>
+                <div class="text-xs text-slate-600 mt-1">平均CR仅84.4%，存在管理人才流失风险</div>
+                <div class="text-xs text-slate-400 mt-1">10分钟前</div>
+              </div>
+              <div class="p-3 rounded-lg border-l-4 border-amber-500 bg-amber-50">
+                <div class="font-semibold text-sm text-slate-800">战略岗-AI算法竞争力不足</div>
+                <div class="text-xs text-slate-600 mt-1">CR为91.2%，低于战略岗安全阈值100%</div>
+                <div class="text-xs text-slate-400 mt-1">30分钟前</div>
+              </div>
+              <div class="p-3 rounded-lg border-l-4 border-blue-500 bg-blue-50">
+                <div class="font-semibold text-sm text-slate-800">低职级区间占比过高</div>
+                <div class="text-xs text-slate-600 mt-1">50%-80%区间覆盖61.96%，需关注</div>
+                <div class="text-xs text-slate-400 mt-1">1小时前</div>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-2 card p-5">
+            <div id="dash-cr-chart" class="chart-box"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card p-5"><div id="dash-heatmap" class="chart-box"></div></div>
+          <div class="card p-5"><div id="dash-trend" class="chart-box"></div></div>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-bold text-slate-800 mb-4">各序列竞争力概览</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="bg-slate-50">
+                <th class="px-4 py-3 text-left font-semibold text-slate-600">序列</th>
+                <th class="px-4 py-3 text-right font-semibold text-slate-600">平均CR</th>
+                <th class="px-4 py-3 text-right font-semibold text-slate-600">薪酬中位值</th>
+                <th class="px-4 py-3 text-right font-semibold text-slate-600">人数</th>
+                <th class="px-4 py-3 text-right font-semibold text-slate-600">高风险人数</th>
+                <th class="px-4 py-3 text-center font-semibold text-slate-600">状态</th>
+              </tr></thead>
+              <tbody id="dash-seq-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 市场薪酬查询 ==================== -->
+      <div id="page-market" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">市场薪酬一键查询</h2>
+          <p class="text-sm text-slate-500 mt-1">自然语言提问 · 智能意图识别 · 结构化数据返回</p>
+        </div>
+        <div class="card p-6">
+          <div class="flex gap-3 mb-4">
+            <input type="text" id="mq-input" placeholder="例如：北京互联网行业产品经理3年经验薪酬中位数" class="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" onkeydown="if(event.key==='Enter')doMarketQuery()">
+            <button onclick="doMarketQuery()" class="px-6 py-2.5 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">查询</button>
+          </div>
+          <div class="flex gap-3 flex-wrap">
+            <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部行业</option><option>高科技</option><option>半导体</option><option>互联网</option><option>金融科技</option><option>制造业</option></select>
+            <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部城市</option><option>北京</option><option>上海</option><option>深圳</option><option>青岛</option><option>广州</option></select>
+            <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部职级</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
+            <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>数据库</option><option>行业报告薪酬数据</option><option>海信内部薪酬数据</option><option>市场招聘定薪数据</option></select>
+          </div>
+          <div class="mt-4 flex gap-2 flex-wrap">
+            <span class="text-xs text-slate-400">热门查询：</span>
+            <button onclick="setMq('高级产品经理')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">高级产品经理</button>
+            <button onclick="setMq('Java开发工程师')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">Java开发工程师</button>
+            <button onclick="setMq('算法工程师')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">算法工程师</button>
+            <button onclick="setMq('数据分析师')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">数据分析师</button>
+          </div>
+        </div>
+        <div id="mq-result" class="space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm text-slate-500">基于2026年4月的最新数据，为您查询到</span>
+              <span class="text-sm font-bold text-slate-800 ml-1" id="mq-result-title">IT产品经理、中级</span>
+              <span class="text-sm text-slate-500">的薪酬数据</span>
+            </div>
+            <div class="flex gap-2">
+              <button class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs text-slate-600 hover:bg-slate-50">导出Excel</button>
+              <button class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs text-slate-600 hover:bg-slate-50">导出PDF</button>
+            </div>
+          </div>
+          <div class="card p-6">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800">高级产品经理</h3>
+                <div class="flex gap-2 mt-1">
+                  <span class="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">互联网</span>
+                  <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded">北京</span>
+                  <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded">P4</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">样本量: 328人</div>
+                <div class="text-xs text-slate-400">更新: 2026-04</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-4">
+              <div class="text-center p-3 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500 mb-1">P10</div><div class="text-base text-slate-500">24.5万</div></div>
+              <div class="text-center p-3 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500 mb-1">P25</div><div class="text-base text-slate-500">32.8万</div></div>
+              <div class="text-center p-3 bg-blue-50 rounded-lg border border-blue-100"><div class="text-xs text-blue-600 mb-1 font-semibold">P50</div><div class="text-base text-blue-700 font-bold">45.2万</div></div>
+              <div class="text-center p-3 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500 mb-1">P75</div><div class="text-base text-slate-700 font-semibold">58.6万</div></div>
+              <div class="text-center p-3 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500 mb-1">P90</div><div class="text-base text-slate-800 font-semibold">72.3万</div></div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-center gap-2 text-xs text-slate-400 mb-1"><span>P10</span><span class="flex-1"></span><span>P50</span><span class="flex-1"></span><span>P90</span></div>
+              <div class="h-3 bg-slate-100 rounded-full relative overflow-hidden">
+                <div class="absolute left-0 top-0 h-full bg-gradient-to-r from-slate-300 via-blue-400 to-blue-600 rounded-full" style="width:100%"></div>
+                <div class="absolute top-0 h-full w-0.5 bg-white" style="left:10%"></div>
+                <div class="absolute top-0 h-full w-0.5 bg-white" style="left:25%"></div>
+                <div class="absolute top-0 h-full w-0.5 bg-white" style="left:50%"></div>
+                <div class="absolute top-0 h-full w-0.5 bg-white" style="left:75%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">AI数据洞察</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">该岗位市场P50为45.2万，P75与P50间距较大（13.4万），说明高端人才溢价明显。建议校招起薪对标P25，社招骨干对标P50-P75区间，核心专家需突破P90以保障竞争力。</p>
+            <div class="mt-3 flex gap-2">
+              <button class="px-3 py-1.5 bg-blue-900 text-white rounded-lg text-xs">进行市场定位诊断</button>
+              <button class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs text-slate-600">补充工龄/学历维度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 市场定位诊断 ==================== -->
+      <div id="page-diagnosis" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">市场定位诊断</h2>
+          <p class="text-sm text-slate-500 mt-1">单职级/批量职级 · 单序列/批量序列 · 战略性岗位定位分析</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option><option>智动精工</option><option>信芯微</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">一级序列</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>专业序列(P)</option><option>管理序列(M)</option><option>技术序列(T)</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">职级</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">数字职级</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>7</option><option>8</option><option>10</option><option>12</option><option>15</option><option>18</option></select></div>
+            <button onclick="runDiagnosis()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">开始诊断</button>
+          </div>
+        </div>
+        <div id="diag-result" class="space-y-6 hidden">
+          <div class="card p-5">
+            <div id="diag-chart" class="chart-box"></div>
+          </div>
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-800">定位诊断明细</h3>
+              <button class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs text-slate-600 hover:bg-slate-50">导出Excel</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50">
+                  <th class="px-4 py-3 text-left font-semibold text-slate-600">维度</th>
+                  <th class="px-4 py-3 text-left font-semibold text-slate-600">范围</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-600">市场P50</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-600">公司中位值</th>
+                  <th class="px-4 py-3 text-right font-semibold text-slate-600">CR值</th>
+                  <th class="px-4 py-3 text-center font-semibold text-slate-600">竞争力评级</th>
+                  <th class="px-4 py-3 text-center font-semibold text-slate-600">风险等级</th>
+                </tr></thead>
+                <tbody id="diag-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">竞争力与风险等级标准</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <h4 class="font-semibold text-slate-700 mb-2">竞争力评级</h4>
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span><span>CR ≥ 110%：显著高于市场</span></div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span>105% ≤ CR < 110%：略高于市场</span></div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span>95% ≤ CR < 105%：与市场基本一致</span></div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-500"></span><span>90% ≤ CR < 95%：略低于市场（需关注）</span></div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span>CR < 90%：滞后（人才流失风险）</span></div>
+                </div>
+              </div>
+              <div>
+                <h4 class="font-semibold text-slate-700 mb-2">风险等级</h4>
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500"></span><span>高风险（红）：普通岗CR<90%；战略岗CR<100%</span></div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span>中风险（黄）：90%≤CR<105%；战略岗100%≤CR<105%</span></div>
+                  <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span>低风险（绿）：CR≥105%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 外部薪酬洞察-按组织CR分析 ==================== -->
+      <div id="page-ext-org" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">全面现金薪酬外部竞争力分布分析</h2>
+          <p class="text-sm text-slate-500 mt-1">按组织CR分析 · 分布偏移判定 · 竞争力等级评估</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select id="eo-org" class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option><option>智动精工</option><option>信芯微</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">一级部门</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>人力资源部</option><option>研发中心</option><option>营销中心</option></select></div>
+            <button onclick="runExtOrg()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">分析</button>
+          </div>
+        </div>
+        <div id="eo-result" class="space-y-6 hidden">
+          <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+            <h3 class="font-bold text-blue-900 mb-2">核心结论</h3>
+            <p class="text-sm text-blue-800 leading-relaxed">企业全面现金薪酬竞争力分布呈<strong>显著左偏分布</strong>，整体平均CR值为<strong>78.00%</strong>，外部竞争力偏低，属于"追赶型区间"。50%-80%区间占比最高（61.96%），大量员工薪酬低于市场中位值。当前整体处于"较高风险"等级，人才吸引力不足。</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-5"><div id="eo-bar-chart" class="chart-box"></div></div>
+            <div class="card p-5">
+              <h3 class="font-bold text-slate-800 mb-4">CR值区间占比表</h3>
+              <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50"><th class="px-4 py-2 text-left font-semibold">CR区间</th><th class="px-4 py-2 text-right font-semibold">人数</th><th class="px-4 py-2 text-right font-semibold">占比</th><th class="px-4 py-2 text-center font-semibold">风险等级</th></tr></thead>
+                <tbody id="eo-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-4">整体水平判定</h3>
+            <table class="w-full text-sm">
+              <thead><tr class="bg-slate-50"><th class="px-4 py-2 text-left font-semibold">指标</th><th class="px-4 py-2 text-right font-semibold">数值</th><th class="px-4 py-2 text-center font-semibold">竞争力等级</th><th class="px-4 py-2 text-center font-semibold">风险区间</th><th class="px-4 py-2 text-left font-semibold">洞察结论</th><th class="px-4 py-2 text-left font-semibold">优化策略</th></tr></thead>
+              <tbody>
+                <tr class="bg-white border-t"><td class="px-4 py-3 font-medium">组织CR平均值</td><td class="px-4 py-3 text-right font-bold text-red-600">78.00%</td><td class="px-4 py-3 text-center"><span class="tag tag-red">偏低</span></td><td class="px-4 py-3 text-center"><span class="tag tag-red">较高风险</span></td><td class="px-4 py-3 text-sm text-slate-600">整体薪酬低于市场中位值，人才吸引力不足</td><td class="px-4 py-3 text-sm text-slate-600">制定整体调薪追赶计划，按职级分阶段提升</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">竞争力分析报告</h3>
+            <div class="text-sm text-slate-700 space-y-2 leading-relaxed">
+              <p>企业全面现金薪酬竞争力分布呈显著左偏分布，<strong>78.26%</strong>的员工薪酬低于市场中位值（50分位），整体平均水平为<strong>78.00%</strong>，外部竞争力偏低。</p>
+              <p>50%-80%区间为主体（61.96%），大量员工薪酬处于"低于市场、竞争力较弱"区间，存在潜在人才流失风险。</p>
+              <p>高竞争力区间（≥120%）覆盖极少（2.61%），难以形成人才吸引优势。与理想正态分布相比，分布严重偏离，薪酬结构未能有效支撑外部人才竞争。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 外部薪酬洞察-职级回归曲线 ==================== -->
+      <div id="page-ext-grade" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">不同职级全面现金薪酬竞争力分析</h2>
+          <p class="text-sm text-slate-500 mt-1">薪酬水平-职级回归曲线 · 低/中/高职级竞争力诊断</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option><option>智动精工</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">序列</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>P序列</option><option>M序列</option><option>T序列</option></select></div>
+            <button onclick="runExtGrade()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">分析</button>
+          </div>
+        </div>
+        <div id="eg-result" class="space-y-6 hidden">
+          <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+            <h3 class="font-bold text-blue-900 mb-2">核心结论</h3>
+            <p class="text-sm text-blue-800 leading-relaxed">公司各级别全面现金薪酬随职级提升呈递增趋势，整体符合市场规律，无明显倒挂。整体薪酬水平呈现"低职级稳、中职级平、高职级强"的特征，重点保障了核心管理层与专家岗的外部竞争力。</p>
+          </div>
+          <div class="card p-5"><div id="eg-curve-chart" class="chart-box" style="height:420px"></div></div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-4">各职级薪酬对比表</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50">
+                  <th class="px-3 py-2 text-left font-semibold">职级</th>
+                  <th class="px-3 py-2 text-left font-semibold">数字职级</th>
+                  <th class="px-3 py-2 text-right font-semibold">市场P10</th>
+                  <th class="px-3 py-2 text-right font-semibold">市场P25</th>
+                  <th class="px-3 py-2 text-right font-semibold">市场P50</th>
+                  <th class="px-3 py-2 text-right font-semibold">市场P75</th>
+                  <th class="px-3 py-2 text-right font-semibold">市场P90</th>
+                  <th class="px-3 py-2 text-right font-semibold">样本数</th>
+                  <th class="px-3 py-2 text-right font-semibold">平均值</th>
+                  <th class="px-3 py-2 text-right font-semibold">分位值</th>
+                  <th class="px-3 py-2 text-center font-semibold">竞争力</th>
+                </tr></thead>
+                <tbody id="eg-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-4">整体水平判定</h3>
+            <table class="w-full text-sm">
+              <thead><tr class="bg-slate-50"><th class="px-4 py-2 text-left font-semibold">职级区间</th><th class="px-4 py-2 text-center font-semibold">竞争力表现</th><th class="px-4 py-2 text-center font-semibold">风险等级</th><th class="px-4 py-2 text-left font-semibold">洞察结论</th><th class="px-4 py-2 text-left font-semibold">优化策略</th></tr></thead>
+              <tbody>
+                <tr class="bg-white border-t"><td class="px-4 py-3">低职级（7-11级）</td><td class="px-4 py-3 text-center"><span class="tag tag-blue">领先</span></td><td class="px-4 py-3 text-center"><span class="tag tag-green">优势区间</span></td><td class="px-4 py-3 text-sm text-slate-600">平均分位值55.5%，竞争力较强，新人吸引力充足</td><td class="px-4 py-3 text-sm text-slate-600">保持现有策略，关注校招市场变化</td></tr>
+                <tr class="bg-slate-50 border-t"><td class="px-4 py-3">中职级（12-17级）</td><td class="px-4 py-3 text-center"><span class="tag tag-blue">领先</span></td><td class="px-4 py-3 text-center"><span class="tag tag-green">优势区间</span></td><td class="px-4 py-3 text-sm text-slate-600">平均分位值57.0%，骨干人才激励有效</td><td class="px-4 py-3 text-sm text-slate-600">强化绩效联动，关注增长平滑性</td></tr>
+                <tr class="bg-white border-t"><td class="px-4 py-3">高职级（18-22级）</td><td class="px-4 py-3 text-center"><span class="tag tag-blue">领先</span></td><td class="px-4 py-3 text-center"><span class="tag tag-green">优势区间</span></td><td class="px-4 py-3 text-sm text-slate-600">平均分位值57.0%，核心岗位竞争力充足</td><td class="px-4 py-3 text-sm text-slate-600">关注成本压力，适度控制增幅</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 外部薪酬洞察-序列职级热力图 ==================== -->
+      <div id="page-ext-seq" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">不同序列不同职级全面现金薪酬竞争力分析</h2>
+          <p class="text-sm text-slate-500 mt-1">序列-职级CR热力图 · 战略性岗位CR条形图 · 多维度竞争力定位</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">一级序列</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>专业序列(P)</option><option>管理序列(M)</option></select></div>
+            <button onclick="runExtSeq()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">分析</button>
+          </div>
+        </div>
+        <div id="es-result" class="space-y-6 hidden">
+          <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+            <h3 class="font-bold text-blue-900 mb-2">核心结论</h3>
+            <p class="text-sm text-blue-800 leading-relaxed">技术序列CR值1.25，显著高于市场，形成人才吸引优势；运营序列CR值0.82，略低于市场，存在人才流失风险。建议对运营序列中职级开展专项市场对标。</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-5"><div id="es-heatmap-chart" class="chart-box" style="height:400px"></div></div>
+            <div class="card p-5"><div id="es-strategy-chart" class="chart-box" style="height:400px"></div></div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-4">序列职级CR值明细</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50">
+                  <th class="px-3 py-2 text-left font-semibold">序列</th>
+                  <th class="px-3 py-2 text-left font-semibold">职级</th>
+                  <th class="px-3 py-2 text-right font-semibold">内部中位值</th>
+                  <th class="px-3 py-2 text-right font-semibold">市场P50</th>
+                  <th class="px-3 py-2 text-right font-semibold">CR值</th>
+                  <th class="px-3 py-2 text-center font-semibold">竞争力评级</th>
+                  <th class="px-3 py-2 text-center font-semibold">风险等级</th>
+                </tr></thead>
+                <tbody id="es-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 内部薪酬洞察-内部公平性分析 ==================== -->
+      <div id="page-int-fair" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">不同序列不同职级内部公平性分析</h2>
+          <p class="text-sm text-slate-500 mt-1">内部CR热力图 · 部门/序列/职级公平性判定 · 战略性岗位双风险矩阵</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">一级部门</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>研发中心</option><option>人力资源部</option></select></div>
+            <button onclick="runIntFair()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">分析</button>
+          </div>
+        </div>
+        <div id="if-result" class="space-y-6 hidden">
+          <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+            <h3 class="font-bold text-blue-900 mb-2">核心结论</h3>
+            <p class="text-sm text-blue-800 leading-relaxed">公司整体内部CR值分布呈现"研发序列略高、职能序列平稳、销售序列分化"的特征，同职级同岗CR值差异均值为8.5%，整体公平性良好。</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-5"><div id="if-heatmap-chart" class="chart-box" style="height:400px"></div></div>
+            <div class="card p-5"><div id="if-matrix-chart" class="chart-box" style="height:400px"></div></div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">内部公平性分析报告</h3>
+            <div class="text-sm text-slate-700 space-y-2 leading-relaxed">
+              <p><strong>公司整体公平性：</strong>公司整体内部CR值分布呈现"研发序列略高、职能序列平稳、销售序列分化"的特征，同职级同岗CR值差异均值为8.5%，整体公平性良好。</p>
+              <p><strong>部门间公平性：</strong>部门间对比显示，职能部门高职级CR值显著高于同职级业务部门，出现"支持岗价值高于业务岗"的价值错配，需重点优化。</p>
+              <p><strong>序列间公平性：</strong>核心业务序列（研发、销售）与职能支持序列的CR值差异为12.3%，符合"战略序列＞支持序列"的价值导向。</p>
+              <p><strong>战略性岗位公平性：</strong>战略性岗位中，75%处于"略高于/显著高于内部平均水平"，体现了核心倾斜，但25%的销售战略岗处于"略低于"，存在公平性争议。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 内部薪酬洞察-薪酬资源倾斜率 ==================== -->
+      <div id="page-int-tilt" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">薪酬资源倾斜率分析</h2>
+          <p class="text-sm text-slate-500 mt-1">部门/序列资源倾斜程度 · 识别过度倾斜与倾斜不足</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">二级序列</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option><option>人力资源</option><option>营销</option><option>研发</option></select></div>
+            <button onclick="runIntTilt()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">分析</button>
+          </div>
+        </div>
+        <div id="it-result" class="space-y-6 hidden">
+          <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+            <h3 class="font-bold text-blue-900 mb-2">核心结论</h3>
+            <p class="text-sm text-blue-800 leading-relaxed">薪酬资源倾斜呈现"核心业务/高价值职能显著领先、后台支撑职能合理偏低"的分化格局，与公司"聚焦主营业务、强化核心能力"的战略导向基本一致。</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-5"><div id="it-org-chart" class="chart-box"></div></div>
+            <div class="card p-5"><div id="it-seq-chart" class="chart-box"></div></div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-4">薪酬资源倾斜率明细</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50"><th class="px-4 py-2 text-left font-semibold">维度</th><th class="px-4 py-2 text-left font-semibold">名称</th><th class="px-4 py-2 text-right font-semibold">平均薪酬</th><th class="px-4 py-2 text-right font-semibold">倾斜率</th><th class="px-4 py-2 text-center font-semibold">倾斜情况</th></tr></thead>
+                <tbody id="it-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 结构性问题洞察 ==================== -->
+      <div id="page-structural" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">结构性问题洞察</h2>
+          <p class="text-sm text-slate-500 mt-1">CR薪酬偏离分析 · 部门/序列/职级/战略岗四维偏离识别</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex gap-3 flex-wrap items-end">
+            <div><label class="text-xs text-slate-500 block mb-1">事业部/公司</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>集团总部</option></select></div>
+            <div><label class="text-xs text-slate-500 block mb-1">一级序列</label><select class="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none"><option>全部</option></select></div>
+            <button onclick="runStructural()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">洞察分析</button>
+          </div>
+        </div>
+        <div id="st-result" class="space-y-6 hidden">
+          <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+            <h3 class="font-bold text-red-900 mb-2">核心结论</h3>
+            <p class="text-sm text-red-800 leading-relaxed">全公司CR>1.5样本占比3.2%，存在付薪过度风险；CR<0.8样本占比21.5%，市场吸引力不足。战略性岗位中，12.3%处于CR<0.8场景，核心人才流失风险高。</p>
+          </div>
+          <div class="card p-5"><div id="st-stack-chart" class="chart-box" style="height:380px"></div></div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-4">CR偏离场景分布表</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead><tr class="bg-slate-50"><th class="px-3 py-2 text-left font-semibold">维度</th><th class="px-3 py-2 text-right font-semibold">CR>1.5</th><th class="px-3 py-2 text-right font-semibold">1.2<CR≤1.5</th><th class="px-3 py-2 text-right font-semibold">1.0<CR≤1.2</th><th class="px-3 py-2 text-right font-semibold">0.8≤CR≤1.0</th><th class="px-3 py-2 text-right font-semibold">CR<0.8</th><th class="px-3 py-2 text-center font-semibold">风险等级</th></tr></thead>
+                <tbody id="st-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">优化建议</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">管控付薪过度风险</div><div class="text-xs text-emerald-700">对CR>1.5人员冻结普调，仅保留绩效调薪</div></div>
+              <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">提升低竞争力群体</div><div class="text-xs text-emerald-700">对CR<0.8群体制定专项追赶计划</div></div>
+              <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">战略岗专项保护</div><div class="text-xs text-emerald-700">确保战略岗CR不低于100%</div></div>
+              <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">定期监控偏离趋势</div><div class="text-xs text-emerald-700">建立季度CR偏离监控机制</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 综合竞争力报告 ==================== -->
+      <div id="page-report" class="page space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-800">薪酬竞争力分析报告</h2>
+            <p class="text-sm text-slate-500 mt-1">外部竞争力+内部公平性+结构合理性 · 三维综合分析</p>
+          </div>
+          <button onclick="generateFullReport()" class="px-5 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">一键生成完整报告</button>
+        </div>
+        <div id="rp-content" class="space-y-6">
+          <div class="card p-5">
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-700 text-lg">📄</div>
+              <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-500 rounded">最近生成: 2026-04-28</span>
+            </div>
+            <h3 class="font-bold text-slate-800 mb-1">组织薪酬综合竞争力报告</h3>
+            <p class="text-xs text-slate-500 mb-4">外部竞争力+内部公平性+结构性问题三维综合分析</p>
+            <div class="flex gap-2">
+              <button onclick="showFullReportPreview()" class="flex-1 px-3 py-2 bg-blue-900 text-white rounded-lg text-xs font-medium hover:bg-blue-800">查看报告</button>
+              <button class="px-3 py-2 border border-slate-300 rounded-lg text-xs text-slate-600 hover:bg-slate-50">下载</button>
+            </div>
+          </div>
+        </div>
+        <div id="rp-preview" class="space-y-6 hidden">
+          <div class="card overflow-hidden">
+            <div class="bg-slate-800 text-white px-6 py-4">
+              <div class="flex items-center justify-between">
+                <div><h2 class="text-lg font-bold">组织薪酬综合竞争力报告</h2><p class="text-xs text-slate-400 mt-1">集团总部 · 2026年Q2 · 文档编号: HR-REPORT-20260428</p></div>
+                <div class="text-right"><div class="text-xs text-slate-400">生成时间</div><div class="text-sm font-medium">2026-04-28 10:30</div></div>
+              </div>
+            </div>
+            <div class="p-6 space-y-6">
+              <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+                <h3 class="font-bold text-blue-900 mb-2">核心结论</h3>
+                <p class="text-sm text-blue-800 leading-relaxed">企业全面现金薪酬竞争力分布呈显著左偏分布，整体平均CR值为78.00%，外部竞争力偏低。内部公平性整体良好，但存在部门间价值错配。结构性问题方面，需关注付薪过度和低竞争力两极分化。</p>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800 mb-3">核心问题</h3>
+                <div class="space-y-2">
+                  <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-sm mt-0.5">1</span><span class="text-sm text-red-800">50%-80%区间为主体（61.96%），大量员工薪酬处于"低于市场、竞争力较弱"区间</span></div>
+                  <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-sm mt-0.5">2</span><span class="text-sm text-red-800">低于50%区间占16.30%，存在严重竞争力缺失风险</span></div>
+                  <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-sm mt-0.5">3</span><span class="text-sm text-red-800">M序列管理岗CR仅84.4%，管理人才存在流失风险</span></div>
+                  <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-sm mt-0.5">4</span><span class="text-sm text-red-800">战略岗-AI算法CR为91.2%，关键稀缺人才竞争力不足</span></div>
+                  <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-sm mt-0.5">5</span><span class="text-sm text-red-800">职能部门高职级CR值显著高于业务部门，出现"支持岗价值高于业务岗"的价值错配</span></div>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800 mb-3">可落地优化建议</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">制定整体调薪追赶计划</div><div class="text-xs text-emerald-700">按职级分阶段将薪酬提升至市场50分位水平，优先保障核心岗位</div></div>
+                  <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">建立骨干人才保护机制</div><div class="text-xs text-emerald-700">确保中职级骨干人才薪酬不低于市场50分位，强化绩效联动</div></div>
+                  <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">优化校招起薪策略</div><div class="text-xs text-emerald-700">针对低职级制定专项调薪计划，确保与市场接轨</div></div>
+                  <div class="p-4 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-sm mb-1">战略岗专项市场对标</div><div class="text-xs text-emerald-700">针对AI算法等战略岗位开展专项市场补调，关键人才薪酬与市场同步</div></div>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800 mb-3">调薪优先级与成本测算</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm border border-slate-200 rounded-lg overflow-hidden">
+                    <thead><tr class="bg-slate-100"><th class="px-4 py-2 text-left font-semibold">优先级</th><th class="px-4 py-2 text-left font-semibold">调整对象</th><th class="px-4 py-2 text-right font-semibold">调薪幅度</th><th class="px-4 py-2 text-right font-semibold">涉及人数</th><th class="px-4 py-2 text-right font-semibold">预估成本</th><th class="px-4 py-2 text-left font-semibold">预期效果</th></tr></thead>
+                    <tbody>
+                      <tr class="bg-white border-t"><td class="px-4 py-2 font-medium text-red-600">P0-紧急</td><td class="px-4 py-2">AI算法工程师-P4</td><td class="px-4 py-2 text-right">+15%</td><td class="px-4 py-2 text-right">12人</td><td class="px-4 py-2 text-right">¥86.4万</td><td class="px-4 py-2 text-xs text-slate-600">CR从82%提升至100%</td></tr>
+                      <tr class="bg-slate-50 border-t"><td class="px-4 py-2 font-medium text-orange-600">P1-高</td><td class="px-4 py-2">产品经理-P3</td><td class="px-4 py-2 text-right">+12%</td><td class="px-4 py-2 text-right">28人</td><td class="px-4 py-2 text-right">¥126万</td><td class="px-4 py-2 text-xs text-slate-600">CR从85%提升至100%</td></tr>
+                      <tr class="bg-white border-t"><td class="px-4 py-2 font-medium text-amber-600">P2-中</td><td class="px-4 py-2">后端开发-P3</td><td class="px-4 py-2 text-right">+10%</td><td class="px-4 py-2 text-right">45人</td><td class="px-4 py-2 text-right">¥162万</td><td class="px-4 py-2 text-xs text-slate-600">CR从88%提升至100%</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                <div class="text-xs text-slate-400">本报告由AI薪酬竞争力分析平台自动生成 · 数据截至2026-04-28</div>
+                <div class="flex gap-2">
+                  <button class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50">导出PDF</button>
+                  <button class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50">导出Excel</button>
+                  <button class="px-4 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">下载PNG</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== AI智能分析（智能体模式）==================== -->
+      <div id="page-chat" class="page flex flex-col h-full" style="min-height:calc(100vh - 120px)">
+        <div class="flex-1 overflow-y-auto p-6" id="chat-messages">
+          <div class="max-w-4xl mx-auto space-y-5" id="chat-container">
+
+            <!-- 欢迎消息 -->
+            <div class="flex gap-3" id="agent-welcome">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-900 to-blue-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">AI</div>
+              <div class="bg-white px-4 py-3 rounded-2xl rounded-tl-sm border border-slate-200 text-sm text-slate-700 leading-relaxed max-w-[85%]">
+                <p class="font-semibold text-slate-800 mb-2">您好！我是薪酬竞争力分析智能体 🤖</p>
+                <p class="mb-2">我可以调用专业分析工具，为您提供以下5大模块的深度分析：</p>
+                <div class="grid grid-cols-2 gap-1.5 text-xs mb-3">
+                  <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>市场薪酬查询</div>
+                  <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>市场定位诊断</div>
+                  <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>外部薪酬洞察</div>
+                  <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>内部薪酬洞察</div>
+                  <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>洞察与报告</div>
+                </div>
+                <p class="text-xs text-slate-500">点击下方快捷指令，或直接输入您的问题，我会自动选择最适合的分析工具。</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 快捷指令面板 -->
+        <div class="bg-white border-t border-slate-200 px-4 pt-3 pb-1">
+          <div class="max-w-4xl mx-auto">
+            <div class="flex gap-1.5 mb-2 overflow-x-auto pb-1">
+              <button onclick="toggleAgentPanel()" class="px-3 py-1 bg-blue-900 text-white rounded-full text-xs font-medium hover:bg-blue-800 shrink-0">📋 全部工具</button>
+              <button onclick="sendAgent('查询高级产品经理的市场薪酬数据')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700 shrink-0">🔍 市场查询</button>
+              <button onclick="sendAgent('诊断集团总部各序列的市场定位竞争力')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-emerald-50 hover:text-emerald-700 shrink-0">🎯 定位诊断</button>
+              <button onclick="sendAgent('分析组织CR外部竞争力分布情况')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-orange-50 hover:text-orange-700 shrink-0">📊 外部洞察</button>
+              <button onclick="sendAgent('分析内部公平性和薪酬资源倾斜率')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-purple-50 hover:text-purple-700 shrink-0">⚖️ 内部洞察</button>
+              <button onclick="sendAgent('生成薪酬竞争力综合分析报告')" class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-red-50 hover:text-red-700 shrink-0">📋 生成报告</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可展开工具面板 -->
+        <div id="agent-tool-panel" class="bg-white border-t border-slate-200 px-4 py-3 hidden">
+          <div class="max-w-4xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-2">
+              <button onclick="sendAgent('查询AI算法工程师的市场薪酬')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-xs transition">
+                <div class="font-semibold text-slate-700">🔍 市场薪酬查询</div><div class="text-slate-400 mt-0.5">查询任意岗位的市场分位值</div>
+              </button>
+              <button onclick="sendAgent('诊断P序列各职级的市场定位')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-xs transition">
+                <div class="font-semibold text-slate-700">🎯 市场定位诊断</div><div class="text-slate-400 mt-0.5">单/批量职级竞争力评估</div>
+              </button>
+              <button onclick="sendAgent('分析按组织CR的薪酬竞争力分布')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-orange-300 hover:bg-orange-50 text-xs transition">
+                <div class="font-semibold text-slate-700">🏢 按组织CR分析</div><div class="text-slate-400 mt-0.5">CR区间分布与偏移判定</div>
+              </button>
+              <button onclick="sendAgent('展示P序列的职级回归曲线')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-orange-300 hover:bg-orange-50 text-xs transition">
+                <div class="font-semibold text-slate-700">📈 职级回归曲线</div><div class="text-slate-400 mt-0.5">低/中/高职级竞争力诊断</div>
+              </button>
+              <button onclick="sendAgent('展示序列职级薪酬竞争力热力图')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-orange-300 hover:bg-orange-50 text-xs transition">
+                <div class="font-semibold text-slate-700">🔥 序列职级热力图</div><div class="text-slate-400 mt-0.5">多维度竞争力定位矩阵</div>
+              </button>
+              <button onclick="sendAgent('分析内部公平性和双风险矩阵')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-purple-300 hover:bg-purple-50 text-xs transition">
+                <div class="font-semibold text-slate-700">⚖️ 内部公平性分析</div><div class="text-slate-400 mt-0.5">部门/序列/职级公平性判定</div>
+              </button>
+              <button onclick="sendAgent('分析各部门薪酬资源倾斜率')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-purple-300 hover:bg-purple-50 text-xs transition">
+                <div class="font-semibold text-slate-700">⚡ 薪酬资源倾斜率</div><div class="text-slate-400 mt-0.5">识别过度倾斜与倾斜不足</div>
+              </button>
+              <button onclick="sendAgent('洞察结构性问题和CR偏离分布')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-red-300 hover:bg-red-50 text-xs transition">
+                <div class="font-semibold text-slate-700">🚨 结构性问题洞察</div><div class="text-slate-400 mt-0.5">四维偏离识别与预警</div>
+              </button>
+              <button onclick="sendAgent('生成完整的薪酬竞争力综合分析报告')" class="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-red-300 hover:bg-red-50 text-xs transition">
+                <div class="font-semibold text-slate-700">📋 综合竞争力报告</div><div class="text-slate-400 mt-0.5">外部+内部+结构三维报告</div>
+              </button>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button onclick="sendAgent('进行调薪模拟，调薪比例8%')" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">💹 调薪模拟(8%)</button>
+              <button onclick="sendAgent('分析战略性岗位的薪酬竞争力')" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">⭐ 战略岗分析</button>
+              <button onclick="sendAgent('输出M序列管理岗的竞争力诊断')" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">👔 M序列诊断</button>
+              <button onclick="sendAgent('对比研发中心和营销中心的薪酬竞争力')" class="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs hover:bg-blue-50 hover:text-blue-700">🔀 部门对比</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 输入框 -->
+        <div class="bg-white border-t border-slate-200 p-4">
+          <div class="max-w-4xl mx-auto">
+            <div class="flex gap-2 items-end bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <textarea id="chat-input" placeholder="请输入您的问题，例如：分析P序列的职级回归曲线..." class="flex-1 bg-transparent border-none resize-none outline-none text-sm leading-relaxed max-h-28 min-h-[24px] text-slate-800" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+              <button onclick="sendChat()" class="px-4 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800 shrink-0">发送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 调薪模拟 ==================== -->
+      <div id="page-simulation" class="page space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">调薪模拟与落地</h2>
+          <p class="text-sm text-slate-500 mt-1">输入调薪比例 → 自动测算新CR/竞争力/成本 → 输出落地方案</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button onclick="setSimScenario(0)" id="sim-btn-0" class="sim-btn p-5 rounded-xl border text-left transition-all border-blue-500 bg-blue-50 ring-2 ring-blue-200">
+            <div class="font-bold text-slate-800 mb-1">保守方案</div><div class="text-2xl font-bold text-blue-700 mb-1">5%</div><div class="text-xs text-slate-500">调薪比例</div>
+          </button>
+          <button onclick="setSimScenario(1)" id="sim-btn-1" class="sim-btn p-5 rounded-xl border text-left transition-all border-slate-200 bg-white hover:border-blue-300">
+            <div class="font-bold text-slate-800 mb-1">平衡方案</div><div class="text-2xl font-bold text-blue-700 mb-1">8%</div><div class="text-xs text-slate-500">调薪比例</div>
+          </button>
+          <button onclick="setSimScenario(2)" id="sim-btn-2" class="sim-btn p-5 rounded-xl border text-left transition-all border-slate-200 bg-white hover:border-blue-300">
+            <div class="font-bold text-slate-800 mb-1">激进方案</div><div class="text-2xl font-bold text-blue-700 mb-1">12%</div><div class="text-xs text-slate-500">调薪比例</div>
+          </button>
+        </div>
+        <div class="card p-6">
+          <h3 class="font-semibold text-slate-700 mb-4">自定义调薪比例</h3>
+          <div class="flex items-center gap-6">
+            <div class="flex-1"><input type="range" id="sim-slider" min="1" max="20" value="5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateSim()"><div class="flex justify-between text-xs text-slate-400 mt-1"><span>1%</span><span>10%</span><span>20%</span></div></div>
+            <div class="text-3xl font-bold text-blue-700 w-24 text-center" id="sim-rate">5%</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="card p-4 text-center"><div class="text-xs text-slate-500 mb-1">调薪后CR</div><div class="text-xl font-bold text-blue-700" id="sim-newcr">82.0%</div></div>
+          <div class="card p-4 text-center"><div class="text-xs text-slate-500 mb-1">竞争力评级</div><div class="text-xl font-bold text-red-600" id="sim-rating">追赶</div></div>
+          <div class="card p-4 text-center"><div class="text-xs text-slate-500 mb-1">总调薪成本</div><div class="text-xl font-bold text-slate-800" id="sim-cost">¥800万</div></div>
+          <div class="card p-4 text-center"><div class="text-xs text-slate-500 mb-1">解决高风险</div><div class="text-xl font-bold text-emerald-600" id="sim-resolved">25人</div></div>
+        </div>
+        <div class="card p-5"><div id="sim-chart" class="chart-box"></div></div>
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-slate-800">高风险岗位优先调薪清单</h3><span class="text-xs text-slate-500">基于CR缺口与战略重要性排序</span></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="bg-slate-50"><th class="px-3 py-3 text-center font-semibold">优先级</th><th class="px-3 py-3 text-left font-semibold">岗位/职级</th><th class="px-3 py-3 text-right font-semibold">当前CR</th><th class="px-3 py-3 text-right font-semibold">目标CR</th><th class="px-3 py-3 text-right font-semibold">缺口</th><th class="px-3 py-3 text-center font-semibold">紧急度</th><th class="px-3 py-3 text-right font-semibold">人数</th><th class="px-3 py-3 text-right font-semibold">预估成本</th></tr></thead>
+              <tbody>
+                <tr class="bg-white border-t"><td class="px-3 py-3 text-center font-bold">1</td><td class="px-3 py-3 font-medium">AI算法工程师-P4</td><td class="px-3 py-3 text-right text-red-600 font-medium">82%</td><td class="px-3 py-3 text-right text-emerald-600 font-medium">100%</td><td class="px-3 py-3 text-right font-bold">+18%</td><td class="px-3 py-3 text-center"><span class="tag tag-red">极高</span></td><td class="px-3 py-3 text-right">12</td><td class="px-3 py-3 text-right">¥86.4万</td></tr>
+                <tr class="bg-slate-50 border-t"><td class="px-3 py-3 text-center font-bold">2</td><td class="px-3 py-3 font-medium">产品经理-P3</td><td class="px-3 py-3 text-right text-red-600 font-medium">85%</td><td class="px-3 py-3 text-right text-emerald-600 font-medium">100%</td><td class="px-3 py-3 text-right font-bold">+15%</td><td class="px-3 py-3 text-center"><span class="tag tag-orange">高</span></td><td class="px-3 py-3 text-right">28</td><td class="px-3 py-3 text-right">¥126万</td></tr>
+                <tr class="bg-white border-t"><td class="px-3 py-3 text-center font-bold">3</td><td class="px-3 py-3 font-medium">后端开发-P3</td><td class="px-3 py-3 text-right text-amber-600 font-medium">88%</td><td class="px-3 py-3 text-right text-emerald-600 font-medium">100%</td><td class="px-3 py-3 text-right font-bold">+12%</td><td class="px-3 py-3 text-center"><span class="tag tag-amber">中</span></td><td class="px-3 py-3 text-right">45</td><td class="px-3 py-3 text-right">¥162万</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="flex gap-3 justify-end">
+          <button class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50">导出调薪方案</button>
+          <button class="px-4 py-2 bg-blue-900 text-white rounded-lg text-sm font-medium hover:bg-blue-800">生成落地报告</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* ==================== 页面切换 ==================== */
+const pageTitles={
+  dashboard:'管理者驾驶舱',market:'市场薪酬查询',diagnosis:'市场定位诊断',
+  'ext-org':'按组织CR分析','ext-grade':'职级回归曲线','ext-seq':'序列职级热力图',
+  'int-fair':'内部公平性分析','int-tilt':'薪酬资源倾斜率',
+  structural:'结构性问题洞察',report:'综合竞争力报告',chat:'AI智能分析',simulation:'调薪模拟'
+};
+function showPage(id){
+  document.querySelectorAll('.page').forEach(el=>el.style.display='none');
+  const activePage=document.getElementById('page-'+id);
+  if(activePage){activePage.style.display=id==='chat'?'flex':'block';}
+  document.querySelectorAll('.sidebar-link').forEach(el=>el.classList.remove('active'));
+  document.querySelector('[data-page="'+id+'"]')?.classList.add('active');
+  document.getElementById('page-title').textContent=pageTitles[id];
+  setTimeout(()=>{initChartsForPage(id);},50);
+}
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  sb.style.width=sb.style.width==='0px'?'16rem':'0px';
+  sb.style.overflow='hidden';
+}
+
+/* ==================== 图表初始化路由 ==================== */
+function initChartsForPage(id){
+  if(id==='dashboard')initDashboardCharts();
+  if(id==='ext-org'&&document.getElementById('eo-result').classList.contains('hidden')===false)initExtOrgChart();
+  if(id==='ext-grade'&&document.getElementById('eg-result').classList.contains('hidden')===false)initExtGradeChart();
+  if(id==='ext-seq'&&document.getElementById('es-result').classList.contains('hidden')===false)initExtSeqCharts();
+  if(id==='int-fair'&&document.getElementById('if-result').classList.contains('hidden')===false)initIntFairCharts();
+  if(id==='int-tilt'&&document.getElementById('it-result').classList.contains('hidden')===false)initIntTiltCharts();
+  if(id==='structural'&&document.getElementById('st-result').classList.contains('hidden')===false)initStructuralChart();
+  if(id==='simulation')initSimChart();
+  if(id==='diagnosis'&&document.getElementById('diag-result').classList.contains('hidden')===false)initDiagChart();
+}
+
+/* ==================== 模拟数据 ==================== */
+const seqData=[
+  {seq:'P序列-产品',cr:92.3,median:385000,hc:320,risk:45,status:'持平'},
+  {seq:'P序列-研发',cr:105.6,median:428000,hc:480,risk:12,status:'领先'},
+  {seq:'P序列-设计',cr:88.5,median:298000,hc:86,risk:28,status:'偏低'},
+  {seq:'M序列-管理',cr:84.4,median:652000,hc:156,risk:42,status:'偏低'},
+  {seq:'T序列-技术',cr:112.5,median:465000,hc:210,risk:8,status:'领先'},
+  {seq:'O序列-运营',cr:82.1,median:245000,hc:134,risk:38,status:'偏低'},
+];
+const diagData=[
+  {dim:'P序列-产品',val:'P3',market:420000,company:385000,cr:91.7,rating:'略低',risk:'中风险'},
+  {dim:'P序列-研发',val:'P4',market:520000,company:545000,cr:104.8,rating:'持平',risk:'低风险'},
+  {dim:'M序列-管理',val:'M3',market:680000,company:575000,cr:84.6,rating:'偏低',risk:'高风险'},
+  {dim:'T序列-技术',val:'T4',market:480000,company:535000,cr:111.5,rating:'显著高于',risk:'低风险'},
+  {dim:'战略岗-AI算法',val:'P4',market:620000,company:565000,cr:91.1,rating:'略低',risk:'高风险'},
+  {dim:'战略岗-芯片设计',val:'P5',market:780000,company:820000,cr:105.1,rating:'略高于',risk:'低风险'},
+];
+const eoIntervals=[
+  {interval:'<50%',count:198,percentage:16.30,risk:'高风险'},
+  {interval:'50%-80%',count:752,percentage:61.96,risk:'较高风险'},
+  {interval:'80%-100%',count:172,percentage:14.13,risk:'合理区间'},
+  {interval:'100%-120%',count:62,percentage:5.11,risk:'优势区间'},
+  {interval:'≥120%',count:29,percentage:2.39,risk:'优势区间'},
+];
+const gradeCurveData=[
+  {grade:'P1',dg:7,p10:106875,p25:199618,p50:292292,p75:428641,p90:584682,sample:245,avg:319235,percentile:55},
+  {grade:'P2',dg:11,p10:96537,p25:188007,p50:259419,p75:391750,p90:515973,sample:20,avg:291103,percentile:56},
+  {grade:'P3',dg:13,p10:92316,p25:171564,p50:244289,p75:353201,p90:492308,sample:15,avg:272813,percentile:57},
+  {grade:'P4',dg:16,p10:91476,p25:169017,p50:241543,p75:364981,p90:504837,sample:75,avg:273770,percentile:57},
+  {grade:'P5',dg:19,p10:125868,p25:172330,p50:238439,p75:362595,p90:435440,sample:5,avg:270452,percentile:56},
+];
+const heatmapSequences=['P-产品','P-研发','P-设计','M-管理','T-技术','O-运营'];
+const heatmapGrades=['P1','P2','P3','P4','P5'];
+const heatmapValues=[[0,0,92],[0,1,95],[0,2,91],[0,3,88],[0,4,85],[1,0,105],[1,1,108],[1,2,110],[1,3,107],[1,4,103],[2,0,88],[2,1,90],[2,2,87],[2,3,85],[2,4,82],[3,0,85],[3,1,82],[3,2,84],[3,3,86],[3,4,83],[4,0,110],[4,1,115],[4,2,118],[4,3,112],[4,4,108],[5,0,80],[5,1,82],[5,2,83],[5,3,81],[5,4,78]];
+const strategyJobs=[{name:'AI算法专家',cr:72},{name:'芯片架构师',cr:105},{name:'大数据专家',cr:91},{name:'云计算专家',cr:88},{name:'产品经理(战略)',cr:95},{name:'安全架构师',cr:112}];
+const intHeatmapValues=[[0,0,102],[0,1,105],[0,2,98],[0,3,95],[0,4,92],[1,0,110],[1,1,108],[1,2,112],[1,3,105],[1,4,100],[2,0,95],[2,1,98],[2,2,96],[2,3,94],[2,4,90],[3,0,88],[3,1,85],[3,2,87],[3,3,90],[3,4,86],[4,0,115],[4,1,118],[4,2,120],[4,3,112],[4,4,108],[5,0,92],[5,1,95],[5,2,93],[5,3,90],[5,4,88]];
+const tiltOrgs=[{name:'研发中心',rate:18.5},{name:'营销中心',rate:8.2},{name:'人力资源部',rate:-5.3},{name:'财务部',rate:-8.7},{name:'行政部',rate:-12.1}];
+const tiltSeqs=[{name:'算法',rate:22.5},{name:'研发',rate:15.8},{name:'产品',rate:6.2},{name:'设计',rate:-3.5},{name:'运营',rate:-6.8},{name:'行政',rate:-15.2}];
+const structuralData=[
+  {name:'研发中心',over15:2.1,b12_15:8.5,b10_12:15.2,b08_10:42.1,under08:32.1},
+  {name:'营销中心',over15:1.2,b12_15:5.3,b10_12:12.8,b08_10:38.5,under08:42.2},
+  {name:'人力资源部',over15:4.5,b12_15:12.1,b10_12:18.5,b08_10:35.2,under08:29.7},
+  {name:'财务部',over15:3.2,b12_15:9.8,b10_12:16.3,b08_10:40.1,under08:30.6},
+  {name:'行政部',over15:1.8,b12_15:6.2,b10_12:11.5,b08_10:32.8,under08:47.7},
+];
+const simScenarios=[{name:'保守方案',rate:0.05,newCr:82.0,rating:'追赶',totalCost:8000000,perCapita:400,resolved:25},{name:'平衡方案',rate:0.08,newCr:84.2,rating:'持平',totalCost:12800000,perCapita:640,resolved:68},{name:'激进方案',rate:0.12,newCr:87.4,rating:'持平',totalCost:19200000,perCapita:960,resolved:125}];
+
+/* ==================== Dashboard图表 ==================== */
+function initDashboardCharts(){
+  const crChart=echarts.init(document.getElementById('dash-cr-chart'));
+  crChart.setOption({title:{text:'各序列平均CR对比',left:'center',textStyle:{fontSize:14,fontWeight:'bold'}},tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'category',data:seqData.map(d=>d.seq),axisLabel:{fontSize:11}},yAxis:{type:'value',name:'CR(%)',max:130,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:seqData.map(d=>({value:d.cr,itemStyle:{color:d.cr>=105?'#10b981':d.cr>=95?'#f59e0b':'#ef4444'}})),barWidth:'40%',label:{show:true,position:'top',formatter:'{c}%',fontSize:11}},{type:'line',data:seqData.map(()=>100),lineStyle:{color:'#374151',type:'dashed',width:2},symbol:'none',tooltip:{show:false}}]});
+
+  const hmChart=echarts.init(document.getElementById('dash-heatmap'));
+  hmChart.setOption({title:{text:'序列-职级CR热力图',left:'center',textStyle:{fontSize:14,fontWeight:'bold'}},tooltip:{position:'top',formatter:p=>`${heatmapSequences[p.data[0]]} ${heatmapGrades[p.data[1]]}<br/>CR: ${p.data[2]}%`},grid:{left:'3%',right:'8%',bottom:'10%',top:'15%',containLabel:true},xAxis:{type:'category',data:heatmapGrades,splitArea:{show:true}},yAxis:{type:'category',data:heatmapSequences,splitArea:{show:true}},visualMap:{min:75,max:125,calculable:true,orient:'horizontal',left:'center',bottom:'0%',inRange:{color:['#fee2e2','#fef3c7','#d1fae5','#dbeafe']},text:['高','低']},series:[{type:'heatmap',data:heatmapValues.map(d=>[d[0],d[1],d[2]]),label:{show:true,formatter:p=>p.data[2]},emphasis:{itemStyle:{shadowBlur:10,shadowColor:'rgba(0,0,0,0.5)'}}}]});
+
+  const trChart=echarts.init(document.getElementById('dash-trend'));
+  trChart.setOption({title:{text:'市场P50薪酬趋势',left:'center',textStyle:{fontSize:14,fontWeight:'bold'}},tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'category',data:['2025Q3','2025Q4','2026Q1','2026Q2'],boundaryGap:false},yAxis:{type:'value',name:'指数(基期=100)'},series:[{type:'line',data:[100,101.2,102.5,103.8],smooth:true,lineStyle:{color:'#1e40af',width:3},areaStyle:{color:'rgba(30,64,175,0.1)'},itemStyle:{color:'#1e40af'},symbol:'circle',symbolSize:8,label:{show:true,position:'top',formatter:'{c}'}}]});
+
+  window.addEventListener('resize',()=>{crChart.resize();hmChart.resize();trChart.resize();});
+}
+
+/* ==================== 填充表格 ==================== */
+function fillDashboardTable(){
+  const tbody=document.getElementById('dash-seq-tbody');
+  tbody.innerHTML=seqData.map((row,i)=>{
+    const statusClass=row.status==='领先'?'bg-blue-100 text-blue-700':row.status==='持平'?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-700';
+    const crClass=row.cr>=105?'text-emerald-600':row.cr>=95?'text-amber-600':'text-red-600';
+    return `<tr class="${i%2===0?'bg-white':'bg-slate-50'}"><td class="px-4 py-3 font-medium">${row.seq}</td><td class="px-4 py-3 text-right font-bold ${crClass}">${row.cr}%</td><td class="px-4 py-3 text-right">${(row.median/10000).toFixed(1)}万</td><td class="px-4 py-3 text-right">${row.hc}</td><td class="px-4 py-3 text-right text-red-600 font-medium">${row.risk}</td><td class="px-4 py-3 text-center"><span class="tag ${statusClass}">${row.status}</span></td></tr>`;
+  }).join('');
+}
+
+/* ==================== 市场查询 ==================== */
+function setMq(v){document.getElementById('mq-input').value=v;}
+function doMarketQuery(){document.getElementById('mq-result').classList.remove('hidden');}
+
+/* ==================== 定位诊断 ==================== */
+function runDiagnosis(){
+  document.getElementById('diag-result').classList.remove('hidden');
+  setTimeout(initDiagChart,50);
+  const tbody=document.getElementById('diag-tbody');
+  tbody.innerHTML=diagData.map((row,i)=>{
+    const ratingClass={'显著高于':'tag-blue','略高于':'tag-green','持平':'tag-green','略低':'tag-orange','偏低':'tag-red'}[row.rating]||'tag';
+    const riskClass={'低风险':'tag-green','中风险':'tag-amber','高风险':'tag-red'}[row.risk]||'tag';
+    const crClass=row.cr>=105?'text-emerald-600':row.cr>=95?'text-amber-600':'text-red-600';
+    return `<tr class="${i%2===0?'bg-white':'bg-slate-50'}"><td class="px-4 py-3 font-medium">${row.dim}</td><td class="px-4 py-3 text-slate-600">${row.val}</td><td class="px-4 py-3 text-right">${(row.market/10000).toFixed(1)}万</td><td class="px-4 py-3 text-right">${(row.company/10000).toFixed(1)}万</td><td class="px-4 py-3 text-right font-bold ${crClass}">${row.cr}%</td><td class="px-4 py-3 text-center"><span class="tag ${ratingClass}">${row.rating}</span></td><td class="px-4 py-3 text-center"><span class="tag ${riskClass}">${row.risk}</span></td></tr>`;
+  }).join('');
+}
+function initDiagChart(){
+  const chart=echarts.init(document.getElementById('diag-chart'));
+  chart.setOption({title:{text:'各维度CR外部竞争力对比',left:'center',textStyle:{fontSize:14,fontWeight:'bold'}},tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'15%',top:'15%',containLabel:true},xAxis:{type:'category',data:diagData.map(d=>d.dim),axisLabel:{fontSize:10,rotate:25}},yAxis:{type:'value',name:'CR(%)',max:130,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:diagData.map(d=>({value:d.cr,itemStyle:{color:d.cr>=105?'#10b981':d.cr>=95?'#f59e0b':'#ef4444'}})),barWidth:'50%',label:{show:true,position:'top',formatter:'{c}%'}},{type:'line',data:diagData.map(()=>100),lineStyle:{color:'#374151',type:'dashed',width:2},symbol:'none',tooltip:{show:false}},{type:'line',data:diagData.map(()=>90),lineStyle:{color:'#ef4444',type:'dashed',width:1},symbol:'none',tooltip:{show:false}},{type:'line',data:diagData.map(()=>105),lineStyle:{color:'#10b981',type:'dashed',width:1},symbol:'none',tooltip:{show:false}}]});
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+/* ==================== 外部-组织CR ==================== */
+function runExtOrg(){
+  document.getElementById('eo-result').classList.remove('hidden');
+  setTimeout(initExtOrgChart,50);
+  const tbody=document.getElementById('eo-table-body');
+  const riskMap={'高风险':'tag-red','较高风险':'tag-orange','合理区间':'tag-green','优势区间':'tag-blue'};
+  tbody.innerHTML=eoIntervals.map(row=>`<tr class="bg-white border-t"><td class="px-4 py-2 font-medium">${row.interval}</td><td class="px-4 py-2 text-right">${row.count}</td><td class="px-4 py-2 text-right font-bold">${row.percentage}%</td><td class="px-4 py-2 text-center"><span class="tag ${riskMap[row.risk]}">${row.risk}</span></td></tr>`).join('');
+}
+function initExtOrgChart(){
+  const chart=echarts.init(document.getElementById('eo-bar-chart'));
+  chart.setOption({title:{text:'行政组织全面现金薪酬外部竞争力分布柱状图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'12%',top:'15%',containLabel:true},xAxis:{type:'category',data:eoIntervals.map(d=>d.interval),axisLabel:{fontSize:11}},yAxis:{type:'value',name:'样本占比(%)',max:100,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:eoIntervals.map((d,i)=>({value:d.percentage,itemStyle:{color:['#ef4444','#f97316','#22c55e','#3b82f6','#a855f7'][i]}})),barWidth:'50%',label:{show:true,position:'top',formatter:'{c}%'}},{type:'line',data:[20,30,25,15,10],lineStyle:{color:'#ef4444',type:'dashed',width:1.5},symbol:'none',name:'理想正态分布'}]});
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+/* ==================== 外部-职级回归曲线 ==================== */
+function runExtGrade(){
+  document.getElementById('eg-result').classList.remove('hidden');
+  setTimeout(initExtGradeChart,50);
+  const tbody=document.getElementById('eg-table-body');
+  tbody.innerHTML=gradeCurveData.map((row,i)=>{
+    const rating=row.percentile>=70?'领先':row.percentile>=60?'持平':row.percentile>=50?'追赶':'偏低';
+    const tagClass={'领先':'tag-blue','持平':'tag-green','追赶':'tag-amber','偏低':'tag-red'}[rating];
+    return `<tr class="${i%2===0?'bg-white':'bg-slate-50'}"><td class="px-3 py-2 font-medium">${row.grade}</td><td class="px-3 py-2">${row.dg}</td><td class="px-3 py-2 text-right">${row.p10.toLocaleString()}</td><td class="px-3 py-2 text-right">${row.p25.toLocaleString()}</td><td class="px-3 py-2 text-right font-semibold">${row.p50.toLocaleString()}</td><td class="px-3 py-2 text-right">${row.p75.toLocaleString()}</td><td class="px-3 py-2 text-right">${row.p90.toLocaleString()}</td><td class="px-3 py-2 text-right">${row.sample}</td><td class="px-3 py-2 text-right font-bold">${row.avg.toLocaleString()}</td><td class="px-3 py-2 text-right">${row.percentile}%</td><td class="px-3 py-2 text-center"><span class="tag ${tagClass}">${rating}</span></td></tr>`;
+  }).join('');
+}
+function initExtGradeChart(){
+  const chart=echarts.init(document.getElementById('eg-curve-chart'));
+  const grades=gradeCurveData.map(d=>d.grade);
+  chart.setOption({title:{text:'P序列薪酬水平-职级回归曲线图',left:'center',textStyle:{fontSize:14,fontWeight:'bold'}},tooltip:{trigger:'axis'},legend:{data:['市场P10','市场P25','市场P50','市场P75','市场P90','公司平均值'],top:25},grid:{left:'3%',right:'4%',bottom:'3%',top:'18%',containLabel:true},xAxis:{type:'category',data:grades,boundaryGap:false},yAxis:{type:'value',name:'年总现金收入(元)',axisLabel:{formatter:v=>(v/10000).toFixed(0)+'万'}},series:[{name:'市场P10',type:'line',data:gradeCurveData.map(d=>d.p10),lineStyle:{color:'#9ca3af',type:'dashed'},symbol:'none'},{name:'市场P25',type:'line',data:gradeCurveData.map(d=>d.p25),lineStyle:{color:'#d1d5db'},symbol:'none'},{name:'市场P50',type:'line',data:gradeCurveData.map(d=>d.p50),lineStyle:{color:'#111827',width:2},symbol:'circle'},{name:'市场P75',type:'line',data:gradeCurveData.map(d=>d.p75),lineStyle:{color:'#1e40af',width:2},symbol:'none'},{name:'市场P90',type:'line',data:gradeCurveData.map(d=>d.p90),lineStyle:{color:'#60a5fa',type:'dashed'},symbol:'none'},{name:'公司平均值',type:'line',data:gradeCurveData.map(d=>d.avg),lineStyle:{color:'#ef4444',width:3},itemStyle:{color:'#ef4444'},symbol:'circle',symbolSize:8,label:{show:true,formatter:p=>(p.value/10000).toFixed(1)+'w'}}]});
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+/* ==================== 外部-序列热力图 ==================== */
+function runExtSeq(){
+  document.getElementById('es-result').classList.remove('hidden');
+  setTimeout(initExtSeqCharts,50);
+  const tbody=document.getElementById('es-table-body');
+  const rows=[];
+  heatmapValues.forEach(d=>{
+    const seq=heatmapSequences[d[0]];const grade=heatmapGrades[d[1]];const cr=d[2];
+    const rating=cr>=110?'显著高于':cr>=105?'略高于':cr>=95?'持平':cr>=90?'略低':'滞后';
+    const risk=cr>=105?'低风险':cr>=90?'中风险':'高风险';
+    rows.push({seq,grade,cr,rating,risk});
+  });
+  tbody.innerHTML=rows.map((row,i)=>{
+    const rClass={'显著高于':'tag-blue','略高于':'tag-green','持平':'tag-green','略低':'tag-orange','滞后':'tag-red'}[row.rating];
+    const riskClass={'低风险':'tag-green','中风险':'tag-amber','高风险':'tag-red'}[row.risk];
+    return `<tr class="${i%2===0?'bg-white':'bg-slate-50'}"><td class="px-3 py-2">${row.seq}</td><td class="px-3 py-2">${row.grade}</td><td class="px-3 py-2 text-right">${(320000+Math.random()*200000).toFixed(0)}</td><td class="px-3 py-2 text-right">${(300000+Math.random()*180000).toFixed(0)}</td><td class="px-3 py-2 text-right font-bold ${row.cr>=105?'text-emerald-600':row.cr>=95?'text-amber-600':'text-red-600'}">${row.cr}%</td><td class="px-3 py-2 text-center"><span class="tag ${rClass}">${row.rating}</span></td><td class="px-3 py-2 text-center"><span class="tag ${riskClass}">${row.risk}</span></td></tr>`;
+  }).join('');
+}
+function initExtSeqCharts(){
+  const hm=echarts.init(document.getElementById('es-heatmap-chart'));
+  hm.setOption({title:{text:'序列-职级薪酬外部竞争性CR值热力图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{formatter:p=>`${heatmapSequences[p.data[0]]} ${heatmapGrades[p.data[1]]}<br/>CR: ${p.data[2]}%`},grid:{left:'3%',right:'10%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'category',data:heatmapGrades,splitArea:{show:true}},yAxis:{type:'category',data:heatmapSequences,splitArea:{show:true}},visualMap:{min:70,max:130,calculable:true,orient:'vertical',right:'0%',top:'center',inRange:{color:['#ef4444','#f97316','#fbbf24','#22c55e']},text:['高','低']},series:[{type:'heatmap',data:heatmapValues.map(d=>[d[0],d[1],d[2]]),label:{show:true,formatter:p=>p.data[2]+'%'}}]});
+
+  const bar=echarts.init(document.getElementById('es-strategy-chart'));
+  const sorted=[...strategyJobs].sort((a,b)=>a.cr-b.cr);
+  bar.setOption({title:{text:'战略性岗位薪酬外部竞争性CR值条形图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:'3%',right:'8%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'value',name:'CR(%)',max:130,axisLabel:{formatter:'{value}%'}},yAxis:{type:'category',data:sorted.map(d=>d.name)},series:[{type:'bar',data:sorted.map(d=>({value:d.cr,itemStyle:{color:d.cr>=105?'#22c55e':d.cr>=95?'#fbbf24':d.cr>=90?'#f97316':'#ef4444'}})),barWidth:'60%',label:{show:true,position:'right',formatter:'{c}%'},markLine:{data:[{xAxis:90,lineStyle:{color:'#ef4444',type:'dashed'}},{xAxis:100,lineStyle:{color:'#3b82f6',type:'dashed'}}]}}]});
+  window.addEventListener('resize',()=>{hm.resize();bar.resize();});
+}
+
+/* ==================== 内部公平性 ==================== */
+function runIntFair(){
+  document.getElementById('if-result').classList.remove('hidden');
+  setTimeout(initIntFairCharts,50);
+}
+function initIntFairCharts(){
+  const hm=echarts.init(document.getElementById('if-heatmap-chart'));
+  hm.setOption({title:{text:'序列-职级薪酬内部公平性CR值热力图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{formatter:p=>`${heatmapSequences[p.data[0]]} ${heatmapGrades[p.data[1]]}<br/>内部CR: ${p.data[2]}%`},grid:{left:'3%',right:'10%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'category',data:heatmapGrades,splitArea:{show:true}},yAxis:{type:'category',data:heatmapSequences,splitArea:{show:true}},visualMap:{min:80,max:130,calculable:true,orient:'vertical',right:'0%',top:'center',inRange:{color:['#ef4444','#f97316','#fbbf24','#22c55e']},text:['高','低']},series:[{type:'heatmap',data:intHeatmapValues.map(d=>[d[0],d[1],d[2]]),label:{show:true,formatter:p=>p.data[2]+'%'}}]});
+
+  const matrix=echarts.init(document.getElementById('if-matrix-chart'));
+  const matrixData=[{name:'AI算法专家',int:0.85,ext:0.72,size:25},{name:'芯片架构师',int:1.05,ext:1.05,size:20},{name:'大数据专家',int:0.92,ext:0.91,size:18},{name:'云计算专家',int:0.88,ext:0.88,size:16},{name:'安全架构师',int:1.12,ext:1.12,size:15},{name:'产品经理(战略)',int:0.95,ext:0.95,size:18}];
+  matrix.setOption({title:{text:'战略性岗位薪酬双风险叠加矩阵图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{formatter:p=>`${p.data.name}<br/>内部CR: ${(p.data.value[0]*100).toFixed(0)}%<br/>外部CR: ${(p.data.value[1]*100).toFixed(0)}%`},grid:{left:'8%',right:'8%',bottom:'10%',top:'15%'},xAxis:{type:'value',name:'内部公平性CR',max:1.3,min:0.5,axisLabel:{formatter:v=>(v*100).toFixed(0)+'%'}},yAxis:{type:'value',name:'外部竞争力CR',max:1.3,min:0.5,axisLabel:{formatter:v=>(v*100).toFixed(0)+'%'}},series:[{type:'scatter',data:matrixData.map(d=>({name:d.name,value:[d.int,d.ext],symbolSize:d.size*1.5,itemStyle:{color:d.ext<0.9?'#ef4444':d.ext<1.0?'#f97316':d.int<1.0?'#fbbf24':'#22c55e'}})),label:{show:true,formatter:p=>p.data.name,position:'top',fontSize:10}}],graphic:[{type:'line',shape:{x1:380,y1:50,x2:380,y2:350},style:{stroke:'#ef4444',lineDash:[4,4]}},{type:'line',shape:{x1:50,y1:270,x2:710,y2:270},style:{stroke:'#3b82f6',lineDash:[4,4]}}]});
+  window.addEventListener('resize',()=>{hm.resize();matrix.resize();});
+}
+
+/* ==================== 资源倾斜率 ==================== */
+function runIntTilt(){
+  document.getElementById('it-result').classList.remove('hidden');
+  setTimeout(initIntTiltCharts,50);
+  const tbody=document.getElementById('it-table-body');
+  const all=[...tiltOrgs.map(d=>({...d,type:'部门'})),...tiltSeqs.map(d=>({...d,type:'序列'}))];
+  tbody.innerHTML=all.map((row,i)=>{
+    const status=row.rate>=10?'倾斜过度':row.rate<=-10?'倾斜不足':'合理区间';
+    const tag=row.rate>=10?'tag-red':row.rate<=-10?'tag-blue':'tag-green';
+    return `<tr class="${i%2===0?'bg-white':'bg-slate-50'} border-t"><td class="px-4 py-2">${row.type}</td><td class="px-4 py-2 font-medium">${row.name}</td><td class="px-4 py-2 text-right">${(32+Math.random()*15).toFixed(1)}万</td><td class="px-4 py-2 text-right font-bold ${row.rate>=10?'text-red-600':row.rate<=-10?'text-blue-600':'text-emerald-600'}">${row.rate>0?'+':''}${row.rate}%</td><td class="px-4 py-2 text-center"><span class="tag ${tag}">${status}</span></td></tr>`;
+  }).join('');
+}
+function initIntTiltCharts(){
+  const orgChart=echarts.init(document.getElementById('it-org-chart'));
+  orgChart.setOption({title:{text:'各部门薪酬资源倾斜率柱状图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'category',data:tiltOrgs.map(d=>d.name)},yAxis:{type:'value',name:'倾斜率(%)',min:-20,max:25,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:tiltOrgs.map(d=>({value:d.rate,itemStyle:{color:d.rate>=10?'#ef4444':d.rate<=-10?'#3b82f6':'#22c55e'}})),barWidth:'50%',label:{show:true,position:'top',formatter:p=>(p.value>0?'+':'')+p.value+'%'},markLine:{data:[{yAxis:0,lineStyle:{color:'#111827',width:2}},{yAxis:10,lineStyle:{color:'#ef4444',type:'dashed'}},{yAxis:-10,lineStyle:{color:'#3b82f6',type:'dashed'}}]}}]});
+  const seqChart=echarts.init(document.getElementById('it-seq-chart'));
+  seqChart.setOption({title:{text:'各二级序列薪酬资源倾斜率柱状图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'15%',containLabel:true},xAxis:{type:'category',data:tiltSeqs.map(d=>d.name)},yAxis:{type:'value',name:'倾斜率(%)',min:-20,max:25,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:tiltSeqs.map(d=>({value:d.rate,itemStyle:{color:d.rate>=10?'#ef4444':d.rate<=-10?'#3b82f6':'#22c55e'}})),barWidth:'50%',label:{show:true,position:'top',formatter:p=>(p.value>0?'+':'')+p.value+'%'},markLine:{data:[{yAxis:0,lineStyle:{color:'#111827',width:2}},{yAxis:10,lineStyle:{color:'#ef4444',type:'dashed'}},{yAxis:-10,lineStyle:{color:'#3b82f6',type:'dashed'}}]}}]});
+  window.addEventListener('resize',()=>{orgChart.resize();seqChart.resize();});
+}
+
+/* ==================== 结构性问题洞察 ==================== */
+function runStructural(){
+  document.getElementById('st-result').classList.remove('hidden');
+  setTimeout(initStructuralChart,50);
+  const tbody=document.getElementById('st-table-body');
+  tbody.innerHTML=structuralData.map((row,i)=>`<tr class="${i%2===0?'bg-white':'bg-slate-50'} border-t"><td class="px-3 py-2 font-medium">${row.name}</td><td class="px-3 py-2 text-right text-red-600">${row.over15}%</td><td class="px-3 py-2 text-right text-orange-600">${row.b12_15}%</td><td class="px-3 py-2 text-right text-amber-600">${row.b10_12}%</td><td class="px-3 py-2 text-right text-emerald-600">${row.b08_10}%</td><td class="px-3 py-2 text-right text-blue-600">${row.under08}%</td><td class="px-3 py-2 text-center"><span class="tag ${row.under08>50?'tag-red':row.over15>15?'tag-orange':'tag-green'}">${row.under08>50?'高风险':row.over15>15?'中风险':'低风险'}</span></td></tr>`).join('');
+}
+function initStructuralChart(){
+  const chart=echarts.init(document.getElementById('st-stack-chart'));
+  chart.setOption({title:{text:'各序列CR薪酬偏离场景分布柱状图',left:'center',textStyle:{fontSize:13,fontWeight:'bold'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},legend:{data:['CR>1.5','1.2<CR≤1.5','1.0<CR≤1.2','0.8≤CR≤1.0','CR<0.8'],top:25},grid:{left:'3%',right:'4%',bottom:'3%',top:'20%',containLabel:true},xAxis:{type:'category',data:structuralData.map(d=>d.name)},yAxis:{type:'value',name:'占比(%)',max:100,axisLabel:{formatter:'{value}%'}},series:[{name:'CR>1.5',type:'bar',stack:'total',data:structuralData.map(d=>d.over15),itemStyle:{color:'#ef4444'},label:{show:true,formatter:p=>p.value>0?p.value+'%':''}},{name:'1.2<CR≤1.5',type:'bar',stack:'total',data:structuralData.map(d=>d.b12_15),itemStyle:{color:'#f97316'},label:{show:true,formatter:p=>p.value>0?p.value+'%':''}},{name:'1.0<CR≤1.2',type:'bar',stack:'total',data:structuralData.map(d=>d.b10_12),itemStyle:{color:'#fbbf24'},label:{show:true,formatter:p=>p.value>0?p.value+'%':''}},{name:'0.8≤CR≤1.0',type:'bar',stack:'total',data:structuralData.map(d=>d.b08_10),itemStyle:{color:'#22c55e'},label:{show:true,formatter:p=>p.value>0?p.value+'%':''}},{name:'CR<0.8',type:'bar',stack:'total',data:structuralData.map(d=>d.under08),itemStyle:{color:'#1e40af'},label:{show:true,formatter:p=>p.value>0?p.value+'%':''}}],markLine:{data:[{yAxis:50,lineStyle:{color:'#ef4444',type:'dashed'}},{yAxis:15,lineStyle:{color:'#f97316',type:'dashed'}}]}});
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+/* ==================== 综合报告 ==================== */
+function showFullReportPreview(){
+  document.getElementById('rp-content').classList.add('hidden');
+  document.getElementById('rp-preview').classList.remove('hidden');
+}
+function generateFullReport(){showFullReportPreview();}
+
+/* ==================== AI智能体核心 ==================== */
+const agentTools={
+  marketQuery:{name:'市场薪酬查询',icon:'🔍',color:'blue',bg:'bg-blue-50',border:'border-blue-200',text:'text-blue-800',
+    keywords:['查询','薪酬','市场','多少钱','P10','P50','P90','产品经理','工程师','算法','高级','岗位'],
+    render:id=>renderMarketQuery(id)},
+  diagnosis:{name:'市场定位诊断',icon:'🎯',color:'emerald',bg:'bg-emerald-50',border:'border-emerald-200',text:'text-emerald-800',
+    keywords:['诊断','定位','竞争力','CR值','风险评估','M序列','管理岗'],
+    render:id=>renderDiagnosisAgent(id)},
+  extOrg:{name:'按组织CR分析',icon:'🏢',color:'orange',bg:'bg-orange-50',border:'border-orange-200',text:'text-orange-800',
+    keywords:['组织CR','外部竞争力','分布','CR区间','区间'],
+    render:id=>renderExtOrgAgent(id)},
+  extGrade:{name:'职级回归曲线',icon:'📈',color:'orange',bg:'bg-orange-50',border:'border-orange-200',text:'text-orange-800',
+    keywords:['职级','回归','曲线','P序列','分位值','低职级','中职级','高职级'],
+    render:id=>renderExtGradeAgent(id)},
+  extSeq:{name:'序列职级热力图',icon:'🔥',color:'orange',bg:'bg-orange-50',border:'border-orange-200',text:'text-orange-800',
+    keywords:['热力图','序列','职级','CR矩阵','战略性岗位'],
+    render:id=>renderExtSeqAgent(id)},
+  intFair:{name:'内部公平性分析',icon:'⚖️',color:'purple',bg:'bg-purple-50',border:'border-purple-200',text:'text-purple-800',
+    keywords:['内部公平','公平性','双风险矩阵','内部'],
+    render:id=>renderIntFairAgent(id)},
+  intTilt:{name:'薪酬资源倾斜率',icon:'⚡',color:'purple',bg:'bg-purple-50',border:'border-purple-200',text:'text-purple-800',
+    keywords:['倾斜率','资源倾斜','部门对比','倾斜'],
+    render:id=>renderIntTiltAgent(id)},
+  structural:{name:'结构性问题洞察',icon:'🚨',color:'red',bg:'bg-red-50',border:'border-red-200',text:'text-red-800',
+    keywords:['结构性','偏离','CR>1.5','CR<0.8','问题','洞察'],
+    render:id=>renderStructuralAgent(id)},
+  report:{name:'综合竞争力报告',icon:'📋',color:'red',bg:'bg-red-50',border:'border-red-200',text:'text-red-800',
+    keywords:['报告','综合分析','完整报告','导出','生成报告'],
+    render:id=>renderReportAgent(id)},
+  simulation:{name:'调薪模拟',icon:'💹',color:'blue',bg:'bg-blue-50',border:'border-blue-200',text:'text-blue-800',
+    keywords:['调薪','模拟','调薪比例','成本','方案'],
+    render:id=>renderSimAgent(id)}
+};
+
+function detectIntent(text){
+  const lower=text.toLowerCase();
+  const scores={};
+  for(const[key,tool]of Object.entries(agentTools)){
+    scores[key]=tool.keywords.filter(k=>lower.includes(k)).length;
+  }
+  const best=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+  return best&&best[1]>0?best[0]:'report';
+}
+function genId(){return'agent-'+Date.now()+'-'+Math.random().toString(36).substr(2,5);}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function toggleAgentPanel(){
+  const p=document.getElementById('agent-tool-panel');
+  p.classList.toggle('hidden');
+}
+
+/* ---- 消息渲染 ---- */
+function addUserMsg(text){
+  const c=document.getElementById('chat-container');
+  c.insertAdjacentHTML('beforeend',`<div class="flex gap-3 justify-end"><div class="bg-blue-900 text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm max-w-[80%]">${text}</div><div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-sm shrink-0">👤</div></div>`);
+  scrollChat();
+}
+function addThinkingMsg(id){
+  const c=document.getElementById('chat-container');
+  c.insertAdjacentHTML('beforeend',`<div class="flex gap-3" id="${id}"><div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-900 to-blue-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">AI</div><div class="bg-white px-4 py-3 rounded-2xl rounded-tl-sm border border-slate-200 flex items-center gap-1.5"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`);
+  scrollChat();
+  return id;
+}
+function setThinkingToTool(id,tool){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=`<div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-900 to-blue-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">AI</div>
+  <div class="bg-slate-50 px-4 py-2.5 rounded-2xl rounded-tl-sm border border-slate-200 text-xs text-slate-500 flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-${tool.color}-500 animate-pulse"></span>
+    正在调用工具：<span class="font-semibold text-${tool.color}-700">${tool.icon} ${tool.name}</span>
+  </div>`;
+  scrollChat();
+}
+function addResultCard(id,tool,title){
+  const c=document.getElementById('chat-container');
+  c.insertAdjacentHTML('beforeend',`
+  <div class="flex gap-3" id="${id}">
+    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-900 to-blue-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">AI</div>
+    <div class="flex-1 max-w-[85%]">
+      <div class="${tool.bg} ${tool.border} border rounded-xl overflow-hidden">
+        <div class="px-4 py-2.5 border-b ${tool.border} flex items-center gap-2">
+          <span class="text-sm">${tool.icon}</span>
+          <span class="text-sm font-semibold ${tool.text}">${title||tool.name} — 分析结果</span>
+        </div>
+        <div class="p-4 bg-white" id="${id}-body"></div>
+      </div>
+    </div>
+  </div>`);
+  scrollChat();
+  return document.getElementById(id+'-body');
+}
+function addSummary(text){
+  const c=document.getElementById('chat-container');
+  c.insertAdjacentHTML('beforeend',`<div class="flex gap-3"><div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-900 to-blue-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">AI</div><div class="bg-white px-4 py-3 rounded-2xl rounded-tl-sm border border-slate-200 text-sm text-slate-700 leading-relaxed max-w-[85%]">${text}</div></div>`);
+  scrollChat();
+}
+
+/* ---- 智能体主流程 ---- */
+async function agentProcess(text){
+  const intent=detectIntent(text);
+  const tool=agentTools[intent];
+  const thinkingId=genId();
+  const resultId=genId();
+
+  addUserMsg(text);
+  addThinkingMsg(thinkingId);
+  await delay(700);
+  setThinkingToTool(thinkingId,tool);
+  await delay(500);
+  addResultCard(resultId,tool);
+  await delay(100);
+  tool.render(resultId);
+  await delay(300);
+
+  const summaries={
+    marketQuery:'以上是该岗位的市场薪酬分位值数据。P50为45.2万，建议校招对标P25、社招骨干对标P50-P75、核心专家突破P90。',
+    diagnosis:'诊断完成。M序列管理岗CR仅84.4%（高风险），战略岗-AI算法CR为91.2%（中风险），建议优先关注管理序列和战略岗的薪酬追赶。',
+    extOrg:'组织CR分析完成。整体平均CR值78%，呈显著左偏分布，78.26%员工薪酬低于市场中位值，建议制定整体调薪追赶计划。',
+    extGrade:'职级回归曲线分析完成。低/中/高职级平均分位值分别为55.5%、57.0%、57.0%，整体竞争力良好，职级间无倒挂。',
+    extSeq:'序列职级热力图分析完成。技术序列整体领先（CR 110%+），运营序列偏低（CR 80%+），建议对运营序列开展专项市场对标。',
+    intFair:'内部公平性分析完成。整体公平性良好（同岗差异均值8.5%），但职能部门高职级CR显著高于业务部门，存在价值错配。',
+    intTilt:'薪酬资源倾斜率分析完成。算法序列倾斜率+22.5%（过度倾斜），行政序列-15.2%（倾斜不足），建议优化资源分配。',
+    structural:'结构性问题洞察完成。CR<0.8占比21.5%（吸引力不足），CR>1.5占比3.2%（付薪过度），战略岗12.3%处于高风险区间。',
+    report:'综合竞争力报告已生成，涵盖外部竞争力、内部公平性、结构性问题三大维度，包含5项核心问题与4条可落地优化建议。',
+    simulation:'调薪模拟完成。8%调薪方案可将平均CR从78%提升至84.2%，解决68人高风险，总成本约1,280万元。'
+  };
+  addSummary(summaries[intent]||'分析完成，请查看上方可视化结果。');
+}
+function sendAgent(text){
+  document.getElementById('agent-tool-panel').classList.add('hidden');
+  agentProcess(text);
+}
+function sendChat(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text)return;
+  agentProcess(text);
+  input.value='';
+}
+function scrollChat(){
+  const el=document.getElementById('chat-messages');
+  el.scrollTop=el.scrollHeight;
+}
+
+/* ==================== 智能体工具渲染 ==================== */
+function renderMarketQuery(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`
+    <div class="flex items-start justify-between mb-3">
+      <div><div class="text-base font-bold text-slate-800">高级产品经理</div>
+        <div class="flex gap-1.5 mt-1">
+          <span class="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">互联网</span>
+          <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded">北京</span>
+          <span class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded">P4</span>
+        </div>
+      </div>
+      <div class="text-right"><div class="text-xs text-slate-400">样本量: 328人</div><div class="text-xs text-slate-400">更新: 2026-04</div></div>
+    </div>
+    <div class="grid grid-cols-5 gap-2 mb-3">
+      <div class="text-center p-2 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500">P10</div><div class="text-sm text-slate-500">24.5万</div></div>
+      <div class="text-center p-2 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500">P25</div><div class="text-sm text-slate-500">32.8万</div></div>
+      <div class="text-center p-2 bg-blue-50 rounded-lg border border-blue-100"><div class="text-xs text-blue-600 font-semibold">P50</div><div class="text-sm text-blue-700 font-bold">45.2万</div></div>
+      <div class="text-center p-2 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500">P75</div><div class="text-sm text-slate-700 font-semibold">58.6万</div></div>
+      <div class="text-center p-2 bg-slate-50 rounded-lg"><div class="text-xs text-slate-500">P90</div><div class="text-sm text-slate-800 font-semibold">72.3万</div></div>
+    </div>
+    <div class="h-2 bg-slate-100 rounded-full relative overflow-hidden mb-3">
+      <div class="absolute left-0 top-0 h-full bg-gradient-to-r from-slate-300 via-blue-400 to-blue-600 rounded-full" style="width:100%"></div>
+    </div>
+    <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed">
+      <span class="font-semibold">AI洞察：</span>该岗位市场P50为45.2万，P75与P50间距较大（13.4万），高端人才溢价明显。建议校招起薪对标P25，社招骨干对标P50-P75，核心专家突破P90。
+    </div>`;
+}
+function renderDiagnosisAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div id="${id}-chart" style="width:100%;height:260px;margin-bottom:12px"></div>
+    <div class="overflow-x-auto"><table class="w-full text-xs">
+      <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-left font-semibold">维度</th><th class="px-2 py-1.5 text-right font-semibold">市场P50</th><th class="px-2 py-1.5 text-right font-semibold">公司中位值</th><th class="px-2 py-1.5 text-right font-semibold">CR</th><th class="px-2 py-1.5 text-center font-semibold">评级</th><th class="px-2 py-1.5 text-center font-semibold">风险</th></tr></thead>
+      <tbody>${diagData.map((row,i)=>{
+        const rc={'显著高于':'bg-blue-100 text-blue-700','略高于':'bg-emerald-100 text-emerald-700','持平':'bg-emerald-100 text-emerald-700','略低':'bg-orange-100 text-orange-700','偏低':'bg-red-100 text-red-700'}[row.rating];
+        const risk={'低风险':'bg-emerald-100 text-emerald-700','中风险':'bg-amber-100 text-amber-700','高风险':'bg-red-100 text-red-700'}[row.risk];
+        const cc=row.cr>=105?'text-emerald-600':row.cr>=95?'text-amber-600':'text-red-600';
+        return`<tr class="${i%2?'bg-slate-50':'bg-white'}"><td class="px-2 py-1.5 font-medium">${row.dim}</td><td class="px-2 py-1.5 text-right">${(row.market/10000).toFixed(1)}万</td><td class="px-2 py-1.5 text-right">${(row.company/10000).toFixed(1)}万</td><td class="px-2 py-1.5 text-right font-bold ${cc}">${row.cr}%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${rc}">${row.rating}</span></td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${risk}">${row.risk}</span></td></tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  const chart=echarts.init(document.getElementById(id+'-chart'));
+  chart.setOption({tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'category',data:diagData.map(d=>d.dim),axisLabel:{fontSize:9,rotate:20}},yAxis:{type:'value',name:'CR(%)',max:130,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:diagData.map(d=>({value:d.cr,itemStyle:{color:d.cr>=105?'#10b981':d.cr>=95?'#f59e0b':'#ef4444'}})),barWidth:'50%',label:{show:true,position:'top',formatter:'{c}%'}},{type:'line',data:diagData.map(()=>100),lineStyle:{color:'#374151',type:'dashed',width:2},symbol:'none',tooltip:{show:false}}]});
+}
+function renderExtOrgAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-blue-50 rounded-lg p-3 border border-blue-100 mb-3 text-xs text-blue-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>企业全面现金薪酬竞争力分布呈显著左偏分布，整体平均CR值为<strong>78.00%</strong>，外部竞争力偏低，属于"追赶型区间"。
+  </div>
+  <div id="${id}-chart" style="width:100%;height:220px;margin-bottom:12px"></div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-left font-semibold">CR区间</th><th class="px-2 py-1.5 text-right font-semibold">人数</th><th class="px-2 py-1.5 text-right font-semibold">占比</th><th class="px-2 py-1.5 text-center font-semibold">风险等级</th></tr></thead>
+    <tbody>${eoIntervals.map((row,i)=>{
+      const rc={'高风险':'bg-red-100 text-red-700','较高风险':'bg-orange-100 text-orange-700','合理区间':'bg-emerald-100 text-emerald-700','优势区间':'bg-blue-100 text-blue-700'}[row.risk];
+      return`<tr class="${i%2?'bg-slate-50':'bg-white'}"><td class="px-2 py-1.5 font-medium">${row.interval}</td><td class="px-2 py-1.5 text-right">${row.count}</td><td class="px-2 py-1.5 text-right font-bold">${row.percentage}%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${rc}">${row.risk}</span></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+  const chart=echarts.init(document.getElementById(id+'-chart'));
+  chart.setOption({tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'category',data:eoIntervals.map(d=>d.interval),axisLabel:{fontSize:10}},yAxis:{type:'value',name:'占比(%)',max:100,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:eoIntervals.map((d,i)=>({value:d.percentage,itemStyle:{color:['#ef4444','#f97316','#22c55e','#3b82f6','#a855f7'][i]}})),barWidth:'50%',label:{show:true,position:'top',formatter:'{c}%'}}]});
+}
+function renderExtGradeAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-orange-50 rounded-lg p-3 border border-orange-100 mb-3 text-xs text-orange-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>公司各级别全面现金薪酬随职级提升呈递增趋势，整体符合市场规律，无明显倒挂。呈现"低职级稳、中职级平、高职级强"的特征。
+  </div>
+  <div id="${id}-chart" style="width:100%;height:280px;margin-bottom:12px"></div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-left font-semibold">职级</th><th class="px-2 py-1.5 text-right font-semibold">P50</th><th class="px-2 py-1.5 text-right font-semibold">公司均值</th><th class="px-2 py-1.5 text-right font-semibold">分位值</th><th class="px-2 py-1.5 text-center font-semibold">竞争力</th></tr></thead>
+    <tbody>${gradeCurveData.map((row,i)=>{
+      const rt=row.percentile>=70?'领先':row.percentile>=60?'持平':row.percentile>=50?'追赶':'偏低';
+      const tc={'领先':'bg-blue-100 text-blue-700','持平':'bg-emerald-100 text-emerald-700','追赶':'bg-amber-100 text-amber-700','偏低':'bg-red-100 text-red-700'}[rt];
+      return`<tr class="${i%2?'bg-slate-50':'bg-white'}"><td class="px-2 py-1.5 font-medium">${row.grade}</td><td class="px-2 py-1.5 text-right">${row.p50.toLocaleString()}</td><td class="px-2 py-1.5 text-right font-semibold">${row.avg.toLocaleString()}</td><td class="px-2 py-1.5 text-right">${row.percentile}%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${tc}">${rt}</span></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+  const chart=echarts.init(document.getElementById(id+'-chart'));
+  const grades=gradeCurveData.map(d=>d.grade);
+  chart.setOption({tooltip:{trigger:'axis'},legend:{data:['市场P10','市场P25','市场P50','市场P75','市场P90','公司平均值'],top:0,textStyle:{fontSize:10}},grid:{left:'3%',right:'4%',bottom:'3%',top:'18%',containLabel:true},xAxis:{type:'category',data:grades,boundaryGap:false},yAxis:{type:'value',name:'年总现金(元)',axisLabel:{formatter:v=>(v/10000).toFixed(0)+'万'}},series:[{name:'市场P10',type:'line',data:gradeCurveData.map(d=>d.p10),lineStyle:{color:'#9ca3af',type:'dashed'},symbol:'none'},{name:'市场P25',type:'line',data:gradeCurveData.map(d=>d.p25),lineStyle:{color:'#d1d5db'},symbol:'none'},{name:'市场P50',type:'line',data:gradeCurveData.map(d=>d.p50),lineStyle:{color:'#111827',width:2},symbol:'circle'},{name:'市场P75',type:'line',data:gradeCurveData.map(d=>d.p75),lineStyle:{color:'#1e40af',width:2},symbol:'none'},{name:'市场P90',type:'line',data:gradeCurveData.map(d=>d.p90),lineStyle:{color:'#60a5fa',type:'dashed'},symbol:'none'},{name:'公司平均值',type:'line',data:gradeCurveData.map(d=>d.avg),lineStyle:{color:'#ef4444',width:3},itemStyle:{color:'#ef4444'},symbol:'circle',symbolSize:6,label:{show:true,formatter:p=>(p.value/10000).toFixed(1)+'w'}}]});
+}
+function renderExtSeqAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-orange-50 rounded-lg p-3 border border-orange-100 mb-3 text-xs text-orange-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>技术序列CR值1.25，显著高于市场；运营序列CR值0.82，略低于市场，存在人才流失风险。
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+    <div id="${id}-hm" style="width:100%;height:240px"></div>
+    <div id="${id}-bar" style="width:100%;height:240px"></div>
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-left font-semibold">序列</th><th class="px-2 py-1.5 text-left font-semibold">职级</th><th class="px-2 py-1.5 text-right font-semibold">CR值</th><th class="px-2 py-1.5 text-center font-semibold">评级</th><th class="px-2 py-1.5 text-center font-semibold">风险</th></tr></thead>
+    <tbody>${heatmapValues.slice(0,10).map((d,i)=>{
+      const seq=heatmapSequences[d[0]];const grade=heatmapGrades[d[1]];const cr=d[2];
+      const rt=cr>=110?'显著高于':cr>=105?'略高于':cr>=95?'持平':cr>=90?'略低':'滞后';
+      const risk=cr>=105?'低风险':cr>=90?'中风险':'高风险';
+      const rc={'显著高于':'bg-blue-100 text-blue-700','略高于':'bg-emerald-100 text-emerald-700','持平':'bg-emerald-100 text-emerald-700','略低':'bg-orange-100 text-orange-700','滞后':'bg-red-100 text-red-700'}[rt];
+      const rkc={'低风险':'bg-emerald-100 text-emerald-700','中风险':'bg-amber-100 text-amber-700','高风险':'bg-red-100 text-red-700'}[risk];
+      return`<tr class="${i%2?'bg-slate-50':'bg-white'}"><td class="px-2 py-1.5">${seq}</td><td class="px-2 py-1.5">${grade}</td><td class="px-2 py-1.5 text-right font-bold ${cr>=105?'text-emerald-600':cr>=95?'text-amber-600':'text-red-600'}">${cr}%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${rc}">${rt}</span></td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${rkc}">${risk}</span></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+  const hm=echarts.init(document.getElementById(id+'-hm'));
+  hm.setOption({tooltip:{formatter:p=>`${heatmapSequences[p.data[0]]} ${heatmapGrades[p.data[1]]}<br/>CR: ${p.data[2]}%`},grid:{left:'3%',right:'12%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'category',data:heatmapGrades,splitArea:{show:true}},yAxis:{type:'category',data:heatmapSequences,splitArea:{show:true}},visualMap:{min:75,max:125,calculable:false,orient:'vertical',right:'0%',top:'center',inRange:{color:['#ef4444','#f97316','#fbbf24','#22c55e']},text:['高','低'],itemWidth:10,itemHeight:60},series:[{type:'heatmap',data:heatmapValues.map(d=>[d[0],d[1],d[2]]),label:{show:true,formatter:p=>p.data[2]+'%'}}]});
+  const bar=echarts.init(document.getElementById(id+'-bar'));
+  const sorted=[...strategyJobs].sort((a,b)=>a.cr-b.cr);
+  bar.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:'3%',right:'8%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'value',name:'CR(%)',max:130,axisLabel:{formatter:'{value}%'}},yAxis:{type:'category',data:sorted.map(d=>d.name),axisLabel:{fontSize:9}},series:[{type:'bar',data:sorted.map(d=>({value:d.cr,itemStyle:{color:d.cr>=105?'#22c55e':d.cr>=95?'#fbbf24':d.cr>=90?'#f97316':'#ef4444'}})),barWidth:'60%',label:{show:true,position:'right',formatter:'{c}%'},markLine:{data:[{xAxis:90,lineStyle:{color:'#ef4444',type:'dashed'}},{xAxis:100,lineStyle:{color:'#3b82f6',type:'dashed'}}]}}]});
+}
+function renderIntFairAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-purple-50 rounded-lg p-3 border border-purple-100 mb-3 text-xs text-purple-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>公司整体内部CR值分布呈现"研发序列略高、职能序列平稳、销售序列分化"的特征，同职级同岗CR值差异均值为8.5%，整体公平性良好。
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+    <div id="${id}-hm" style="width:100%;height:240px"></div>
+    <div id="${id}-matrix" style="width:100%;height:240px"></div>
+  </div>
+  <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg leading-relaxed space-y-1">
+    <p><strong>部门间公平性：</strong>职能部门高职级CR值显著高于同职级业务部门，出现"支持岗价值高于业务岗"的价值错配。</p>
+    <p><strong>序列间公平性：</strong>核心业务序列与职能支持序列的CR值差异为12.3%，符合"战略序列＞支持序列"的价值导向。</p>
+  </div>`;
+  const hm=echarts.init(document.getElementById(id+'-hm'));
+  hm.setOption({tooltip:{formatter:p=>`${heatmapSequences[p.data[0]]} ${heatmapGrades[p.data[1]]}<br/>内部CR: ${p.data[2]}%`},grid:{left:'3%',right:'12%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'category',data:heatmapGrades,splitArea:{show:true}},yAxis:{type:'category',data:heatmapSequences,splitArea:{show:true}},visualMap:{min:80,max:130,calculable:false,orient:'vertical',right:'0%',top:'center',inRange:{color:['#ef4444','#f97316','#fbbf24','#22c55e']},text:['高','低'],itemWidth:10,itemHeight:60},series:[{type:'heatmap',data:intHeatmapValues.map(d=>[d[0],d[1],d[2]]),label:{show:true,formatter:p=>p.data[2]+'%'}}]});
+  const matrix=echarts.init(document.getElementById(id+'-matrix'));
+  const matrixData=[{name:'AI算法专家',int:0.85,ext:0.72,size:25},{name:'芯片架构师',int:1.05,ext:1.05,size:20},{name:'大数据专家',int:0.92,ext:0.91,size:18},{name:'云计算专家',int:0.88,ext:0.88,size:16},{name:'安全架构师',int:1.12,ext:1.12,size:15},{name:'产品经理(战略)',int:0.95,ext:0.95,size:18}];
+  matrix.setOption({tooltip:{formatter:p=>`${p.data.name}<br/>内部CR: ${(p.data.value[0]*100).toFixed(0)}%<br/>外部CR: ${(p.data.value[1]*100).toFixed(0)}%`},grid:{left:'8%',right:'8%',bottom:'10%',top:'10%'},xAxis:{type:'value',name:'内部公平性CR',max:1.3,min:0.5,axisLabel:{formatter:v=>(v*100).toFixed(0)+'%'}},yAxis:{type:'value',name:'外部竞争力CR',max:1.3,min:0.5,axisLabel:{formatter:v=>(v*100).toFixed(0)+'%'}},series:[{type:'scatter',data:matrixData.map(d=>({name:d.name,value:[d.int,d.ext],symbolSize:d.size*1.5,itemStyle:{color:d.ext<0.9?'#ef4444':d.ext<1.0?'#f97316':d.int<1.0?'#fbbf24':'#22c55e'}})),label:{show:true,formatter:p=>p.data.name,position:'top',fontSize:9}}]});
+}
+function renderIntTiltAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-purple-50 rounded-lg p-3 border border-purple-100 mb-3 text-xs text-purple-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>薪酬资源倾斜呈现"核心业务/高价值职能显著领先、后台支撑职能合理偏低"的分化格局，与公司"聚焦主营业务、强化核心能力"的战略导向基本一致。
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+    <div id="${id}-org" style="width:100%;height:220px"></div>
+    <div id="${id}-seq" style="width:100%;height:220px"></div>
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-left font-semibold">维度</th><th class="px-2 py-1.5 text-left font-semibold">名称</th><th class="px-2 py-1.5 text-right font-semibold">倾斜率</th><th class="px-2 py-1.5 text-center font-semibold">倾斜情况</th></tr></thead>
+    <tbody>${[...tiltOrgs.map(d=>({...d,type:'部门'})),...tiltSeqs.map(d=>({...d,type:'序列'}))].map((row,i)=>{
+      const status=row.rate>=10?'倾斜过度':row.rate<=-10?'倾斜不足':'合理区间';
+      const tc=row.rate>=10?'bg-red-100 text-red-700':row.rate<=-10?'bg-blue-100 text-blue-700':'bg-emerald-100 text-emerald-700';
+      return`<tr class="${i%2?'bg-slate-50':'bg-white'}"><td class="px-2 py-1.5">${row.type}</td><td class="px-2 py-1.5 font-medium">${row.name}</td><td class="px-2 py-1.5 text-right font-bold ${row.rate>=10?'text-red-600':row.rate<=-10?'text-blue-600':'text-emerald-600'}">${row.rate>0?'+':''}${row.rate}%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${tc}">${status}</span></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+  const orgChart=echarts.init(document.getElementById(id+'-org'));
+  orgChart.setOption({tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'category',data:tiltOrgs.map(d=>d.name)},yAxis:{type:'value',name:'倾斜率(%)',min:-20,max:25,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:tiltOrgs.map(d=>({value:d.rate,itemStyle:{color:d.rate>=10?'#ef4444':d.rate<=-10?'#3b82f6':'#22c55e'}})),barWidth:'50%',label:{show:true,position:'top',formatter:p=>(p.value>0?'+':'')+p.value+'%'},markLine:{data:[{yAxis:0,lineStyle:{color:'#111827',width:2}},{yAxis:10,lineStyle:{color:'#ef4444',type:'dashed'}},{yAxis:-10,lineStyle:{color:'#3b82f6',type:'dashed'}}]}}]});
+  const seqChart=echarts.init(document.getElementById(id+'-seq'));
+  seqChart.setOption({tooltip:{trigger:'axis'},grid:{left:'3%',right:'4%',bottom:'3%',top:'10%',containLabel:true},xAxis:{type:'category',data:tiltSeqs.map(d=>d.name)},yAxis:{type:'value',name:'倾斜率(%)',min:-20,max:25,axisLabel:{formatter:'{value}%'}},series:[{type:'bar',data:tiltSeqs.map(d=>({value:d.rate,itemStyle:{color:d.rate>=10?'#ef4444':d.rate<=-10?'#3b82f6':'#22c55e'}})),barWidth:'50%',label:{show:true,position:'top',formatter:p=>(p.value>0?'+':'')+p.value+'%'},markLine:{data:[{yAxis:0,lineStyle:{color:'#111827',width:2}},{yAxis:10,lineStyle:{color:'#ef4444',type:'dashed'}},{yAxis:-10,lineStyle:{color:'#3b82f6',type:'dashed'}}]}}]});
+}
+function renderStructuralAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-red-50 rounded-lg p-3 border border-red-100 mb-3 text-xs text-red-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>全公司CR>1.5样本占比3.2%，存在付薪过度风险；CR<0.8样本占比21.5%，市场吸引力不足。战略性岗位中，12.3%处于CR<0.8场景，核心人才流失风险高。
+  </div>
+  <div id="${id}-chart" style="width:100%;height:240px;margin-bottom:12px"></div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-left font-semibold">维度</th><th class="px-2 py-1.5 text-right font-semibold">CR>1.5</th><th class="px-2 py-1.5 text-right font-semibold">1.2<CR≤1.5</th><th class="px-2 py-1.5 text-right font-semibold">0.8≤CR≤1.0</th><th class="px-2 py-1.5 text-right font-semibold">CR<0.8</th><th class="px-2 py-1.5 text-center font-semibold">风险</th></tr></thead>
+    <tbody>${structuralData.map((row,i)=>`<tr class="${i%2?'bg-slate-50':'bg-white'}"><td class="px-2 py-1.5 font-medium">${row.name}</td><td class="px-2 py-1.5 text-right text-red-600">${row.over15}%</td><td class="px-2 py-1.5 text-right text-orange-600">${row.b12_15}%</td><td class="px-2 py-1.5 text-right text-emerald-600">${row.b08_10}%</td><td class="px-2 py-1.5 text-right text-blue-600">${row.under08}%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs ${row.under08>50?'bg-red-100 text-red-700':row.over15>15?'bg-orange-100 text-orange-700':'bg-emerald-100 text-emerald-700'}">${row.under08>50?'高风险':row.over15>15?'中风险':'低风险'}</span></td></tr>`).join('')}</tbody>
+  </table></div>`;
+  const chart=echarts.init(document.getElementById(id+'-chart'));
+  chart.setOption({tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},legend:{data:['CR>1.5','1.2<CR≤1.5','1.0<CR≤1.2','0.8≤CR≤1.0','CR<0.8'],top:0,textStyle:{fontSize:10}},grid:{left:'3%',right:'4%',bottom:'3%',top:'18%',containLabel:true},xAxis:{type:'category',data:structuralData.map(d=>d.name)},yAxis:{type:'value',name:'占比(%)',max:100,axisLabel:{formatter:'{value}%'}},series:[{name:'CR>1.5',type:'bar',stack:'total',data:structuralData.map(d=>d.over15),itemStyle:{color:'#ef4444'},label:{show:true,formatter:p=>p.value>0?p.value+'%':''}},{name:'1.2<CR≤1.5',type:'bar',stack:'total',data:structuralData.map(d=>d.b12_15),itemStyle:{color:'#f97316'}},{name:'1.0<CR≤1.2',type:'bar',stack:'total',data:structuralData.map(d=>d.b10_12),itemStyle:{color:'#fbbf24'}},{name:'0.8≤CR≤1.0',type:'bar',stack:'total',data:structuralData.map(d=>d.b08_10),itemStyle:{color:'#22c55e'}},{name:'CR<0.8',type:'bar',stack:'total',data:structuralData.map(d=>d.under08),itemStyle:{color:'#1e40af'}}]});
+}
+function renderReportAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="bg-red-50 rounded-lg p-3 border border-red-100 mb-3 text-xs text-red-800 leading-relaxed">
+    <span class="font-semibold">核心结论：</span>企业全面现金薪酬竞争力分布呈显著左偏分布，整体平均CR值为78.00%，外部竞争力偏低。内部公平性整体良好，但存在部门间价值错配。结构性问题方面，需关注付薪过度和低竞争力两极分化。
+  </div>
+  <div class="mb-3">
+    <div class="text-sm font-semibold text-slate-700 mb-2">核心问题</div>
+    <div class="space-y-1.5">
+      <div class="flex items-start gap-2 p-2 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-xs mt-0.5">1</span><span class="text-xs text-red-800">50%-80%区间为主体（61.96%），大量员工薪酬低于市场中位值</span></div>
+      <div class="flex items-start gap-2 p-2 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-xs mt-0.5">2</span><span class="text-xs text-red-800">低于50%区间占16.30%，存在严重竞争力缺失风险</span></div>
+      <div class="flex items-start gap-2 p-2 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-xs mt-0.5">3</span><span class="text-xs text-red-800">M序列管理岗CR仅84.4%，管理人才存在流失风险</span></div>
+      <div class="flex items-start gap-2 p-2 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-xs mt-0.5">4</span><span class="text-xs text-red-800">战略岗-AI算法CR为91.2%，关键稀缺人才竞争力不足</span></div>
+      <div class="flex items-start gap-2 p-2 bg-red-50 rounded-lg border border-red-100"><span class="text-red-500 font-bold text-xs mt-0.5">5</span><span class="text-xs text-red-800">职能部门高职级CR值显著高于业务部门，出现价值错配</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="text-sm font-semibold text-slate-700 mb-2">可落地优化建议</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-xs mb-0.5">制定整体调薪追赶计划</div><div class="text-xs text-emerald-700">按职级分阶段将薪酬提升至市场50分位</div></div>
+      <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-xs mb-0.5">建立骨干人才保护机制</div><div class="text-xs text-emerald-700">确保中职级骨干不低于市场50分位</div></div>
+      <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-xs mb-0.5">优化校招起薪策略</div><div class="text-xs text-emerald-700">针对低职级制定专项调薪计划</div></div>
+      <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-100"><div class="font-semibold text-emerald-800 text-xs mb-0.5">战略岗专项市场对标</div><div class="text-xs text-emerald-700">针对AI算法等战略岗位开展专项补调</div></div>
+    </div>
+  </div>`;
+}
+function renderSimAgent(id){
+  const body=document.getElementById(id+'-body');
+  body.innerHTML=`<div class="grid grid-cols-3 gap-2 mb-3">
+    <div class="p-3 rounded-lg border text-center border-blue-500 bg-blue-50">
+      <div class="text-xs text-slate-600 mb-0.5">保守方案</div><div class="text-lg font-bold text-blue-700">5%</div><div class="text-xs text-slate-500">调薪后CR 82.0%</div>
+    </div>
+    <div class="p-3 rounded-lg border text-center border-emerald-500 bg-emerald-50">
+      <div class="text-xs text-slate-600 mb-0.5">平衡方案</div><div class="text-lg font-bold text-emerald-700">8%</div><div class="text-xs text-slate-500">调薪后CR 84.2%</div>
+    </div>
+    <div class="p-3 rounded-lg border text-center border-purple-500 bg-purple-50">
+      <div class="text-xs text-slate-600 mb-0.5">激进方案</div><div class="text-lg font-bold text-purple-700">12%</div><div class="text-xs text-slate-500">调薪后CR 87.4%</div>
+    </div>
+  </div>
+  <div id="${id}-chart" style="width:100%;height:220px;margin-bottom:12px"></div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="bg-slate-50"><th class="px-2 py-1.5 text-center font-semibold">优先级</th><th class="px-2 py-1.5 text-left font-semibold">岗位/职级</th><th class="px-2 py-1.5 text-right font-semibold">当前CR</th><th class="px-2 py-1.5 text-right font-semibold">目标CR</th><th class="px-2 py-1.5 text-right font-semibold">缺口</th><th class="px-2 py-1.5 text-center font-semibold">紧急度</th><th class="px-2 py-1.5 text-right font-semibold">预估成本</th></tr></thead>
+    <tbody>
+      <tr class="bg-white"><td class="px-2 py-1.5 text-center font-bold">1</td><td class="px-2 py-1.5 font-medium">AI算法工程师-P4</td><td class="px-2 py-1.5 text-right text-red-600 font-medium">82%</td><td class="px-2 py-1.5 text-right text-emerald-600 font-medium">100%</td><td class="px-2 py-1.5 text-right font-bold">+18%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs bg-red-100 text-red-700">极高</span></td><td class="px-2 py-1.5 text-right">¥86.4万</td></tr>
+      <tr class="bg-slate-50"><td class="px-2 py-1.5 text-center font-bold">2</td><td class="px-2 py-1.5 font-medium">产品经理-P3</td><td class="px-2 py-1.5 text-right text-red-600 font-medium">85%</td><td class="px-2 py-1.5 text-right text-emerald-600 font-medium">100%</td><td class="px-2 py-1.5 text-right font-bold">+15%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs bg-orange-100 text-orange-700">高</span></td><td class="px-2 py-1.5 text-right">¥126万</td></tr>
+      <tr class="bg-white"><td class="px-2 py-1.5 text-center font-bold">3</td><td class="px-2 py-1.5 font-medium">后端开发-P3</td><td class="px-2 py-1.5 text-right text-amber-600 font-medium">88%</td><td class="px-2 py-1.5 text-right text-emerald-600 font-medium">100%</td><td class="px-2 py-1.5 text-right font-bold">+12%</td><td class="px-2 py-1.5 text-center"><span class="px-1.5 py-0.5 rounded-full text-xs bg-amber-100 text-amber-700">中</span></td><td class="px-2 py-1.5 text-right">¥162万</td></tr>
+    </tbody>
+  </table></div>`;
+  const chart=echarts.init(document.getElementById(id+'-chart'));
+  const scenarios=[...simScenarios,{name:'自定义(8%)',rate:0.08,newCr:84.2,totalCost:12800000,highRiskResolved:68}];
+  chart.setOption({tooltip:{trigger:'axis'},legend:{data:['总成本(万元)','解决高风险人数'],top:0,textStyle:{fontSize:10}},grid:{left:'3%',right:'4%',bottom:'3%',top:'18%',containLabel:true},xAxis:{type:'category',data:scenarios.map(s=>s.name)},yAxis:[{type:'value',name:'总成本(万元)'},{type:'value',name:'解决人数',axisLabel:{formatter:'{value}人'}}],series:[{name:'总成本(万元)',type:'bar',data:scenarios.map(s=>Math.round(s.totalCost/10000)),itemStyle:{color:'#1e40af'},barWidth:'30%',label:{show:true,position:'top',formatter:'{c}万'}},{name:'解决高风险人数',type:'line',yAxisIndex:1,data:scenarios.map(s=>s.highRiskResolved),lineStyle:{color:'#10b981',width:3},itemStyle:{color:'#10b981'},symbol:'circle',symbolSize:6,label:{show:true,position:'top',formatter:'{c}人'}}]});
+}
+
+/* ==================== 调薪模拟 ==================== */
+let activeSim=0;
+function setSimScenario(idx){
+  activeSim=idx;
+  document.querySelectorAll('.sim-btn').forEach((b,i)=>{
+    if(i===idx){b.className='sim-btn p-5 rounded-xl border text-left transition-all border-blue-500 bg-blue-50 ring-2 ring-blue-200';}
+    else{b.className='sim-btn p-5 rounded-xl border text-left transition-all border-slate-200 bg-white hover:border-blue-300';}
+  });
+  const s=simScenarios[idx];
+  document.getElementById('sim-slider').value=Math.round(s.rate*100);
+  updateSim();
+}
+function updateSim(){
+  const rate=Number(document.getElementById('sim-slider').value);
+  document.getElementById('sim-rate').textContent=rate+'%';
+  const newCr=(78+rate*0.8).toFixed(1);
+  document.getElementById('sim-newcr').textContent=newCr+'%';
+  const rating=rate<5?'追赶':rate<8?'持平':'领先';
+  const ratingEl=document.getElementById('sim-rating');
+  ratingEl.textContent=rating;
+  ratingEl.className='text-xl font-bold '+(rating==='领先'?'text-emerald-600':rating==='持平'?'text-amber-600':'text-red-600');
+  const totalCost=Math.round(2000*rate*80000/100);
+  document.getElementById('sim-cost').textContent='¥'+(totalCost/10000).toFixed(0)+'万';
+  document.getElementById('sim-resolved').textContent=Math.round(rate*5)+'人';
+  initSimChart();
+}
+function initSimChart(){
+  const chart=echarts.init(document.getElementById('sim-chart'));
+  const customRate=Number(document.getElementById('sim-slider').value);
+  const scenarios=[...simScenarios,{name:'自定义',rate:customRate/100,newCr:78+customRate*0.8,totalCost:Math.round(2000*customRate*80000/100),highRiskResolved:Math.round(customRate*5)}];
+  chart.setOption({title:{text:'调薪方案成本效益对比',left:'center',textStyle:{fontSize:14,fontWeight:'bold'}},tooltip:{trigger:'axis'},legend:{data:['总成本(万元)','解决高风险人数'],top:25},grid:{left:'3%',right:'4%',bottom:'3%',top:'20%',containLabel:true},xAxis:{type:'category',data:scenarios.map(s=>s.name)},yAxis:[{type:'value',name:'总成本(万元)'},{type:'value',name:'解决人数',axisLabel:{formatter:'{value}人'}}],series:[{name:'总成本(万元)',type:'bar',data:scenarios.map(s=>Math.round(s.totalCost/10000)),itemStyle:{color:'#1e40af'},barWidth:'30%',label:{show:true,position:'top',formatter:'{c}万'}},{name:'解决高风险人数',type:'line',yAxisIndex:1,data:scenarios.map(s=>s.highRiskResolved),lineStyle:{color:'#10b981',width:3},itemStyle:{color:'#10b981'},symbol:'circle',symbolSize:8,label:{show:true,position:'top',formatter:'{c}人'}}]});
+  window.addEventListener('resize',()=>chart.resize());
+}
+
+/* ==================== 初始化 ==================== */
+document.addEventListener('DOMContentLoaded',()=>{
+  fillDashboardTable();
+  document.querySelectorAll('.page').forEach(el=>el.style.display='none');
+  document.getElementById('page-dashboard').style.display='block';
+  document.querySelector('[data-page="dashboard"]').classList.add('active');
+});
+</script>
+</body>
+</html>
